@@ -20,7 +20,11 @@ function dimension(value: number, fallback: number): number {
   return Number.isFinite(value) && value >= 1 ? Math.floor(value) : fallback
 }
 
-export function createPtyStream(channel: Duplex, size: PtySize): PtyStream {
+export function createPtyStream(
+  channel: Duplex,
+  size: PtySize,
+  onActivity?: () => void,
+): PtyStream {
   const stream = channel as PtyStream
   stream.isTTY = true
   stream.columns = dimension(size.cols, 80)
@@ -33,5 +37,17 @@ export function createPtyStream(channel: Duplex, size: PtySize): PtyStream {
     stream.rows = dimension(rows, 24)
     stream.emit('resize')
   }
+
+  if (onActivity) {
+    const read = stream.read.bind(stream)
+    stream.read = ((readSize?: number) => {
+      const chunk = read(readSize)
+      if (chunk !== null && chunk !== undefined) {
+        onActivity()
+      }
+      return chunk
+    }) as typeof stream.read
+  }
+
   return stream
 }
