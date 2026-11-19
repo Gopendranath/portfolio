@@ -9,6 +9,7 @@ lerna-debug.log*
 
 node_modules
 dist
+ssh-app/host.key
 dist-ssr
 .tanstack
 *.local
