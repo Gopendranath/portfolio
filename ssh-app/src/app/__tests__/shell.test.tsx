@@ -6,7 +6,7 @@ describe('Shell', () => {
   it('renders tabs, username, and hints', () => {
     const frame = render(
       <Shell active="home" username="tester" columns={80} rows={24} helpOpen={false}>
-        <></>
+        {null}
       </Shell>,
     ).lastFrame()
 

@@ -20,15 +20,15 @@ export function Home(): ReactElement {
 
       <Box marginTop={1} flexDirection="column">
         <Text>
-          <Text color={theme.muted}>status  </Text>
+          <Text color={theme.muted}>status </Text>
           <Text color={theme.accent}>{profile.availability}</Text>
         </Text>
         <Text>
-          <Text color={theme.muted}>time    </Text>
+          <Text color={theme.muted}>time </Text>
           {formatIstTime(new Date())}
         </Text>
         <Text>
-          <Text color={theme.muted}>email   </Text>
+          <Text color={theme.muted}>email </Text>
           {profile.email}
         </Text>
       </Box>

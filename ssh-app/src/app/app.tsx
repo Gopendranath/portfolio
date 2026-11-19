@@ -1,12 +1,12 @@
 import { Box, Text, useApp, useInput, useWindowSize } from 'ink'
-import { useState } from 'react'
 import type { ReactElement } from 'react'
+import { useState } from 'react'
 import { projects } from '../content.ts'
 import { About } from './screens/about.tsx'
 import { Contact } from './screens/contact.tsx'
 import { Home } from './screens/home.tsx'
 import { Projects } from './screens/projects.tsx'
-import { MIN_COLUMNS, MIN_ROWS, Shell, type ScreenId } from './shell.tsx'
+import { MIN_COLUMNS, MIN_ROWS, type ScreenId, Shell } from './shell.tsx'
 import { theme } from './theme.ts'
 
 export interface AppProps {
@@ -30,16 +30,16 @@ function Help(): ReactElement {
         keys
       </Text>
       <Text>
-        <Text color={theme.muted}>←/→ or 1-4  </Text>switch screens
+        <Text color={theme.muted}>←/→ or 1-4 </Text>switch screens
       </Text>
       <Text>
-        <Text color={theme.muted}>↑/↓ or j/k  </Text>move / scroll
+        <Text color={theme.muted}>↑/↓ or j/k </Text>move / scroll
       </Text>
       <Text>
-        <Text color={theme.muted}>?            </Text>toggle help
+        <Text color={theme.muted}>? </Text>toggle help
       </Text>
       <Text>
-        <Text color={theme.muted}>q / Ctrl+C   </Text>quit
+        <Text color={theme.muted}>q / Ctrl+C </Text>quit
       </Text>
     </Box>
   )
@@ -153,13 +153,7 @@ export function App({ username, onQuit }: AppProps): ReactElement {
   }
 
   return (
-    <Shell
-      active={screen}
-      username={username}
-      columns={columns}
-      rows={rows}
-      helpOpen={helpOpen}
-    >
+    <Shell active={screen} username={username} columns={columns} rows={rows} helpOpen={helpOpen}>
       {view}
     </Shell>
   )

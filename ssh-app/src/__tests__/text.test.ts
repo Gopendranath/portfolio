@@ -7,7 +7,7 @@ describe('sanitizeUsername', () => {
   })
 
   it('trims and caps at 32 characters', () => {
-    expect(sanitizeUsername('  ' + 'a'.repeat(40) + '  ')).toBe('a'.repeat(32))
+    expect(sanitizeUsername(`  ${'a'.repeat(40)}  `)).toBe('a'.repeat(32))
   })
 
   it('falls back to guest', () => {

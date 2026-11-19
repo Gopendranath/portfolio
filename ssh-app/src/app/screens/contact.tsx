@@ -13,15 +13,15 @@ export function Contact(): ReactElement {
 
       <Box marginTop={1} flexDirection="column">
         <Text>
-          <Text color={theme.muted}>email     </Text>
+          <Text color={theme.muted}>email </Text>
           {profile.email}
         </Text>
         <Text>
-          <Text color={theme.muted}>location  </Text>
+          <Text color={theme.muted}>location </Text>
           {profile.location}
         </Text>
         <Text>
-          <Text color={theme.muted}>timezone  </Text>
+          <Text color={theme.muted}>timezone </Text>
           {profile.timezone}
         </Text>
       </Box>

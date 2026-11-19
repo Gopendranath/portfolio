@@ -1,7 +1,7 @@
 import { createServer, type Server, type Socket } from 'node:net'
 import type { ProxyMode } from './config.ts'
 import type { Logger } from './log.ts'
-import { parseProxyV1, type ProxyAddress } from './proxy-protocol.ts'
+import { type ProxyAddress, parseProxyV1 } from './proxy-protocol.ts'
 
 const MAX_PROXY_HEADER_BYTES = 108
 const PROXY_PREFIX = 'PROXY '

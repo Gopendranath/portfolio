@@ -48,7 +48,11 @@ export async function loadHostKey(options: HostKeyOptions): Promise<LoadedHostKe
   }
 
   if (options.hostKeyPem) {
-    return { pem: options.hostKeyPem, fingerprint: fingerprintOfPem(options.hostKeyPem), source: 'env-pem' }
+    return {
+      pem: options.hostKeyPem,
+      fingerprint: fingerprintOfPem(options.hostKeyPem),
+      source: 'env-pem',
+    }
   }
 
   try {

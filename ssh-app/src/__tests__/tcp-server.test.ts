@@ -2,9 +2,7 @@ import { connect } from 'node:net'
 import { describe, expect, it } from 'vitest'
 import { createTcpFrontEnd } from '../tcp-server.ts'
 
-function collect(
-  proxyMode: 'optional' | 'required',
-): Promise<{
+function collect(proxyMode: 'optional' | 'required'): Promise<{
   frontEnd: ReturnType<typeof createTcpFrontEnd>
   port: number
   socket: import('node:net').Socket
@@ -86,7 +84,7 @@ describe('createTcpFrontEnd', () => {
     const { port } = await frontEnd.listen()
     const closed = await new Promise<boolean>((resolve) => {
       const socket = connect(port, '127.0.0.1', () =>
-        socket.write('PROXY TCP4 ' + 'x'.repeat(200) + '\r\n'),
+        socket.write(`PROXY TCP4 ${'x'.repeat(200)}\r\n`),
       )
       socket.on('close', () => resolve(true))
       socket.on('error', () => resolve(true))

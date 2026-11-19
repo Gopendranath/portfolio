@@ -149,6 +149,22 @@ The avatar comes from the GitHub profile (`https://avatars.githubusercontent.com
 
 See `src/assets/avatar/README.md` for the ffmpeg regeneration commands.
 
+## SSH portfolio app
+
+`ssh ssh.gopendra.is-a.dev` opens a terminal version of the portfolio — real
+SSH, no password, no shell. It is a separate Node service under
+[`ssh-app/`](ssh-app/README.md), built with `ssh2`, Ink 8, and React 19.
+
+```bash
+pnpm dev:ssh                  # local server on port 2222
+ssh -p 2222 localhost         # second terminal
+```
+
+It deploys with Docker and Fly.io, not Vercel. Fly maps public port 22 to the
+container's 2222 and supplies the dedicated IPv4 and PROXY protocol line that
+keep per-IP limits correct. See [`ssh-app/README.md`](ssh-app/README.md) for the
+full runbook.
+
 ## Deployment
 
 The site is a static client-side SPA on Vercel. The chat backend is a Neon Function in the same Neon project as Postgres and Neon Auth. No separate server, container, or backend app is deployed.

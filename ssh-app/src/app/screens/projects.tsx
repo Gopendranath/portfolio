@@ -24,11 +24,7 @@ export function Projects({ index }: ProjectsProps): ReactElement | null {
         {projects.map((project, projectIndex) => {
           const active = projectIndex === safeIndex
           return (
-            <Text
-              key={project.slug}
-              bold={active}
-              color={active ? theme.accent : theme.ink}
-            >
+            <Text key={project.slug} bold={active} color={active ? theme.accent : theme.ink}>
               {active ? '▸ ' : '  '}
               {project.title}
             </Text>

@@ -1,5 +1,5 @@
-import ssh2 from 'ssh2'
 import type { ClientInfo, Connection, Session } from 'ssh2'
+import ssh2 from 'ssh2'
 import type { ProxyMode } from './config.ts'
 import type { Logger } from './log.ts'
 import { RateLimiter } from './rate-limit.ts'
@@ -327,9 +327,7 @@ export function createSshServer(options: SshServerOptions): SshServer {
       closing = true
 
       const clients = [...connections.keys()]
-      const graceful = Promise.all(
-        clients.map((client) => closeShell(client, 'shutdown', message)),
-      )
+      const graceful = Promise.all(clients.map((client) => closeShell(client, 'shutdown', message)))
       await Promise.race([
         graceful,
         new Promise<void>((resolve) => setTimeout(resolve, GRACEFUL_CLOSE_MS)),

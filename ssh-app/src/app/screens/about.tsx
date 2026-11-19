@@ -14,8 +14,8 @@ export function About({ offset }: AboutProps): ReactElement {
         About
       </Text>
 
-      {profile.about.map((paragraph, index) => (
-        <Box key={index} marginTop={1}>
+      {profile.about.map((paragraph) => (
+        <Box key={paragraph.slice(0, 24)} marginTop={1}>
           <Text>{paragraph}</Text>
         </Box>
       ))}
