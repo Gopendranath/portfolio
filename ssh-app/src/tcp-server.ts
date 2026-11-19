@@ -5,6 +5,8 @@ import { type ProxyAddress, parseProxyV1 } from './proxy-protocol.ts'
 
 const MAX_PROXY_HEADER_BYTES = 108
 const PROXY_PREFIX = 'PROXY '
+const DEFAULT_HEADER_TIMEOUT_MS = 10_000
+const DEFAULT_MAX_CONNECTIONS = 64
 
 export interface TcpFrontEndOptions {
   readonly host: string
@@ -12,6 +14,8 @@ export interface TcpFrontEndOptions {
   readonly proxyMode: ProxyMode
   readonly onSocket: (socket: Socket) => void
   readonly logger?: Pick<Logger, 'info' | 'error'>
+  readonly headerTimeoutMs?: number
+  readonly maxConnections?: number
 }
 
 export interface TcpFrontEnd {
@@ -35,6 +39,8 @@ export function createTcpFrontEnd(options: TcpFrontEndOptions): TcpFrontEnd {
 
     const cleanup = (): void => {
       socket.off('data', onData)
+      socket.off('timeout', onTimeout)
+      socket.setTimeout(0)
     }
 
     const reject = (reason: string): void => {
@@ -127,11 +133,18 @@ export function createTcpFrontEnd(options: TcpFrontEndOptions): TcpFrontEnd {
       decide()
     }
 
+    function onTimeout(): void {
+      reject('header-timeout')
+    }
+
+    socket.setTimeout(options.headerTimeoutMs ?? DEFAULT_HEADER_TIMEOUT_MS)
+    socket.once('timeout', onTimeout)
     socket.on('data', onData)
     socket.resume()
   }
 
   const server = createServer(handleSocket)
+  server.maxConnections = options.maxConnections ?? DEFAULT_MAX_CONNECTIONS
 
   return {
     server,

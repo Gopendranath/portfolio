@@ -183,7 +183,9 @@ export function createSshServer(options: SshServerOptions): SshServer {
         if (state.idleTimer) clearTimeout(state.idleTimer)
         state.idleTimer = setTimeout(() => {
           logger.info('timeout', { sessionId: state.id, kind: 'idle' })
-          void closeShell(client, 'timeout', 'Session timed out. Reconnect anytime.')
+          void closeShell(client, 'timeout', 'Session timed out. Reconnect anytime.').finally(() =>
+            closeClient(client),
+          )
         }, options.idleTimeoutMs)
       }
 
@@ -194,7 +196,9 @@ export function createSshServer(options: SshServerOptions): SshServer {
       armIdle()
       state.sessionTimer = setTimeout(() => {
         logger.info('timeout', { sessionId: state.id, kind: 'session' })
-        void closeShell(client, 'timeout', 'Session limit reached. Reconnect anytime.')
+        void closeShell(client, 'timeout', 'Session limit reached. Reconnect anytime.').finally(
+          () => closeClient(client),
+        )
       }, options.sessionTimeoutMs)
 
       try {
@@ -276,6 +280,13 @@ export function createSshServer(options: SshServerOptions): SshServer {
         clearTimeout(state.authTimer)
         state.authTimer = undefined
       }
+
+      state.idleTimer = setTimeout(() => {
+        logger.info('timeout', { sessionId: state.id, kind: 'pre-shell' })
+        void closeShell(client, 'timeout', 'Session timed out. Reconnect anytime.').finally(() =>
+          closeClient(client),
+        )
+      }, options.idleTimeoutMs)
 
       client.on('session', (accept, reject) => {
         if (state.sessionAccepted) {

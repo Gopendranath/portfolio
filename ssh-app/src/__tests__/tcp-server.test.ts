@@ -73,6 +73,29 @@ describe('createTcpFrontEnd', () => {
     expect(closed).toBe(true)
   })
 
+  it('closes a connection that stalls before a complete PROXY header', async () => {
+    const frontEnd = createTcpFrontEnd({
+      host: '127.0.0.1',
+      port: 0,
+      proxyMode: 'required',
+      headerTimeoutMs: 100,
+      onSocket: () => {
+        throw new Error('must not inject')
+      },
+    })
+    const { port } = await frontEnd.listen()
+    expect(frontEnd.server.maxConnections).toBe(64)
+
+    const closed = await new Promise<boolean>((resolve) => {
+      const socket = connect(port, '127.0.0.1', () => socket.write('PROX'))
+      socket.on('close', () => resolve(true))
+      socket.on('error', () => resolve(true))
+      setTimeout(() => resolve(false), 2_000)
+    })
+    await frontEnd.close()
+    expect(closed).toBe(true)
+  })
+
   it('closes an oversized or malformed PROXY header', async () => {
     const frontEnd = createTcpFrontEnd({
       host: '127.0.0.1',

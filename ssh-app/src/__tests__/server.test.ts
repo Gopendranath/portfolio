@@ -44,6 +44,46 @@ function connect(port: number, username = 'tester') {
   })
 }
 
+async function startProxy(targetPort: number): Promise<{
+  port: number
+  close(): Promise<void>
+}> {
+  const sockets = new Set<import('node:net').Socket>()
+  const track = (socket: import('node:net').Socket): void => {
+    sockets.add(socket)
+    socket.once('close', () => sockets.delete(socket))
+  }
+
+  const proxy = createServer((incoming) => {
+    track(incoming)
+    const upstream = connectSocket(targetPort, '127.0.0.1', () => {
+      upstream.write(`PROXY TCP4 203.0.113.7 127.0.0.1 40000 ${targetPort}\r\n`)
+      incoming.pipe(upstream).pipe(incoming)
+    })
+    track(upstream)
+  })
+  const port = await new Promise<number>((resolve, reject) => {
+    proxy.once('error', reject)
+    proxy.listen(0, '127.0.0.1', () => {
+      const address = proxy.address()
+      if (address !== null && typeof address !== 'string') {
+        resolve(address.port)
+      } else {
+        reject(new Error('proxy did not bind'))
+      }
+    })
+  })
+  return {
+    port,
+    close: () => {
+      for (const socket of sockets) {
+        socket.destroy()
+      }
+      return new Promise<void>((resolve) => proxy.close(() => resolve()))
+    },
+  }
+}
+
 function shell(client: InstanceType<typeof Client>, term = 'xterm-256color') {
   return new Promise<import('ssh2').ClientChannel>((resolve, reject) => {
     client.shell({ term, cols: 80, rows: 24 }, (err, channel) =>
@@ -184,33 +224,62 @@ describe('ssh server', () => {
         return { close: () => Promise.resolve() }
       },
     })
-
-    const proxy = createServer((incoming) => {
-      const upstream = connectSocket(port, '127.0.0.1', () => {
-        upstream.write(`PROXY TCP4 203.0.113.7 127.0.0.1 40000 ${port}\r\n`)
-        incoming.pipe(upstream).pipe(incoming)
-      })
-    })
-    const proxyPort = await new Promise<number>((resolve, reject) => {
-      proxy.once('error', reject)
-      proxy.listen(0, '127.0.0.1', () => {
-        const address = proxy.address()
-        if (address !== null && typeof address !== 'string') {
-          resolve(address.port)
-        } else {
-          reject(new Error('proxy did not bind'))
-        }
-      })
-    })
+    const proxy = await startProxy(port)
 
     try {
-      const client = await connect(proxyPort, 'proxied')
+      const client = await connect(proxy.port, 'proxied')
       const stream = await shell(client)
       expect(seen[0]).toBe('203.0.113.7')
       stream.end()
       client.end()
     } finally {
-      await new Promise<void>((resolve) => proxy.close(() => resolve()))
+      await proxy.close()
     }
+  })
+
+  it('applies the per-IP cap to the forwarded PROXY address', async () => {
+    const { port } = await start({
+      proxyProtocol: 'required',
+      maxSessionsPerIp: 1,
+      renderSession(ctx) {
+        ctx.stream.on('data', () => {})
+        return { close: () => Promise.resolve() }
+      },
+    })
+    const proxy = await startProxy(port)
+
+    try {
+      const first = await connect(proxy.port, 'first')
+      await shell(first)
+
+      const closed = await new Promise<boolean>((resolve) => {
+        const second = new Client()
+        second
+          .on('close', () => resolve(true))
+          .on('error', () => resolve(true))
+          .connect({ host: '127.0.0.1', port: proxy.port, username: 'second' })
+        setTimeout(() => resolve(false), 2_000)
+      })
+
+      first.end()
+      expect(closed).toBe(true)
+    } finally {
+      await proxy.close()
+    }
+  })
+
+  it('releases authenticated connections that never open a shell', async () => {
+    const { port } = await start({ maxSessionsPerIp: 1, idleTimeoutMs: 100 })
+    const first = await connect(port)
+
+    const closed = await new Promise<boolean>((resolve) => {
+      first.on('close', () => resolve(true))
+      setTimeout(() => resolve(false), 2_000)
+    })
+    expect(closed).toBe(true)
+
+    const second = await connect(port)
+    expect(second).toBeDefined()
+    second.end()
   })
 })
