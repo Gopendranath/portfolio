@@ -1,0 +1,41 @@
+import { Box, Text } from 'ink'
+import type { ReactElement } from 'react'
+import { profile } from '../../content.ts'
+import { theme } from '../theme.ts'
+import { formatIstTime } from '../time.ts'
+
+export function Home(): ReactElement {
+  return (
+    <Box flexDirection="column">
+      <Text bold color={theme.accent}>
+        {profile.name}
+      </Text>
+      <Text color={theme.muted}>
+        {profile.role} · {profile.location}
+      </Text>
+
+      <Box marginTop={1}>
+        <Text>{profile.bio}</Text>
+      </Box>
+
+      <Box marginTop={1} flexDirection="column">
+        <Text>
+          <Text color={theme.muted}>status  </Text>
+          <Text color={theme.accent}>{profile.availability}</Text>
+        </Text>
+        <Text>
+          <Text color={theme.muted}>time    </Text>
+          {formatIstTime(new Date())}
+        </Text>
+        <Text>
+          <Text color={theme.muted}>email   </Text>
+          {profile.email}
+        </Text>
+      </Box>
+
+      <Box marginTop={1}>
+        <Text color={theme.muted}>Explore with ←/→ or 1-4. Press ? for keys.</Text>
+      </Box>
+    </Box>
+  )
+}
