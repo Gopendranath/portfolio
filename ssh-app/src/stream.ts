@@ -13,6 +13,7 @@ export interface PtyStream extends Duplex {
   ref(): void
   unref(): void
   resize(cols: number, rows: number): void
+  exit?(code?: number): void
 }
 
 function dimension(value: number, fallback: number): number {
