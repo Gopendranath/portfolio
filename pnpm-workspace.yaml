@@ -16,6 +16,6 @@ minimumReleaseAgeExclude:
   - '@biomejs/cli-win32-x64@2.6.6'
 
 allowBuilds:
-  cpu-features: true
+  cpu-features: false
   esbuild: true
-  ssh2: true
+  ssh2: false
