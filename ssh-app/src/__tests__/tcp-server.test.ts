@@ -21,6 +21,7 @@ function collect(proxyMode: 'optional' | 'required'): Promise<{
         socket.on('data', (chunk) => {
           data += chunk.toString()
         })
+        socket.resume()
       },
     })
 

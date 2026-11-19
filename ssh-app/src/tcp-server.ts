@@ -76,7 +76,6 @@ export function createTcpFrontEnd(options: TcpFrontEndOptions): TcpFrontEnd {
 
       try {
         options.onSocket(socket)
-        socket.resume()
       } catch {
         socket.destroy()
       }

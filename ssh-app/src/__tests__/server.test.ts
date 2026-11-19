@@ -1,3 +1,4 @@
+import { connect as connectSocket, createServer } from 'node:net'
 import ssh2 from 'ssh2'
 import { afterEach, describe, expect, it } from 'vitest'
 import { renderApp } from '../app/render.tsx'
@@ -171,5 +172,45 @@ describe('ssh server', () => {
       setTimeout(() => resolve(false), 2_000)
     })
     expect(closed).toBe(true)
+  })
+
+  it('keys the session to the PROXY source IP', async () => {
+    const seen: string[] = []
+    const { port } = await start({
+      proxyProtocol: 'required',
+      renderSession(ctx) {
+        seen.push(ctx.ip)
+        ctx.stream.on('data', () => {})
+        return { close: () => Promise.resolve() }
+      },
+    })
+
+    const proxy = createServer((incoming) => {
+      const upstream = connectSocket(port, '127.0.0.1', () => {
+        upstream.write(`PROXY TCP4 203.0.113.7 127.0.0.1 40000 ${port}\r\n`)
+        incoming.pipe(upstream).pipe(incoming)
+      })
+    })
+    const proxyPort = await new Promise<number>((resolve, reject) => {
+      proxy.once('error', reject)
+      proxy.listen(0, '127.0.0.1', () => {
+        const address = proxy.address()
+        if (address !== null && typeof address !== 'string') {
+          resolve(address.port)
+        } else {
+          reject(new Error('proxy did not bind'))
+        }
+      })
+    })
+
+    try {
+      const client = await connect(proxyPort, 'proxied')
+      const stream = await shell(client)
+      expect(seen[0]).toBe('203.0.113.7')
+      stream.end()
+      client.end()
+    } finally {
+      await new Promise<void>((resolve) => proxy.close(() => resolve()))
+    }
   })
 })
