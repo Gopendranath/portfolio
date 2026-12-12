@@ -1,0 +1,52 @@
+import { Text, useInput } from 'ink'
+import { render } from 'ink-testing-library'
+import { describe, expect, it } from 'vitest'
+import { THEME_IDS, themes } from '../theme.ts'
+import { ThemeProvider, useTheme } from '../theme-context.tsx'
+
+const settle = () => new Promise((resolve) => setTimeout(resolve, 20))
+
+function Probe() {
+  const { themeId, theme, cycleTheme } = useTheme()
+  useInput((input) => {
+    if (input === 'c') {
+      cycleTheme()
+    }
+  })
+  return (
+    <Text>
+      {themeId}:{theme.ink}
+    </Text>
+  )
+}
+
+describe('ThemeProvider', () => {
+  it('defaults to the terminal palette and cycles through every palette', async () => {
+    const app = render(
+      <ThemeProvider>
+        <Probe />
+      </ThemeProvider>,
+    )
+
+    expect(app.lastFrame()).toContain('terminal:#f2f4f3')
+    app.stdin.write('c')
+    await settle()
+    expect(app.lastFrame()).toContain('paper:#1c1a16')
+    app.stdin.write('c')
+    await settle()
+    expect(app.lastFrame()).toContain('amber:#f7e8cd')
+    app.stdin.write('c')
+    await settle()
+    expect(app.lastFrame()).toContain('mono:#e8e8e8')
+    app.stdin.write('c')
+    await settle()
+    expect(app.lastFrame()).toContain('terminal:')
+  })
+
+  it('defines every color key in every palette', () => {
+    const keys = Object.keys(themes.terminal).sort()
+    for (const themeId of THEME_IDS) {
+      expect(Object.keys(themes[themeId]).sort()).toEqual(keys)
+    }
+  })
+})

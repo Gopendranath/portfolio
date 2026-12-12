@@ -3,6 +3,11 @@ import { describe, expect, it, vi } from 'vitest'
 import { App } from '../app.tsx'
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 20))
+const ANSI = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, 'g')
+
+function plain(value: string | undefined): string {
+  return value?.replace(ANSI, '') ?? ''
+}
 
 describe('App', () => {
   it('navigates screens and quits', async () => {
@@ -50,5 +55,28 @@ describe('App', () => {
     await settle()
 
     expect(app.lastFrame()).toContain('Cloud & DevOps')
+  })
+
+  it('opens More on 6 and cycles the theme with t', async () => {
+    const app = render(<App username="tester" />)
+
+    expect(app.lastFrame()).toContain('more')
+
+    app.stdin.write('6')
+    await settle()
+    expect(app.lastFrame()).toContain('Appearance')
+    expect(plain(app.lastFrame())).toMatch(/▸\s*Terminal/)
+
+    app.stdin.write('t')
+    await settle()
+    expect(plain(app.lastFrame())).toMatch(/▸\s*Paper/)
+  })
+
+  it('lists the theme key in help', async () => {
+    const app = render(<App username="tester" />)
+    app.stdin.write('?')
+    await settle()
+
+    expect(plain(app.lastFrame())).toContain('theme')
   })
 })

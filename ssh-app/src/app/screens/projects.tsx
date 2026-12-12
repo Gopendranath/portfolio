@@ -1,7 +1,7 @@
 import { Box, Text } from 'ink'
 import type { ReactElement } from 'react'
 import { projects } from '../../content.ts'
-import { theme } from '../theme.ts'
+import { useTheme } from '../theme-context.tsx'
 
 export interface ProjectsProps {
   readonly index: number
@@ -10,6 +10,7 @@ export interface ProjectsProps {
 const LIST_WIDTH = 26
 
 export function Projects({ index }: ProjectsProps): ReactElement | null {
+  const { theme } = useTheme()
   const safeIndex = Math.min(Math.max(index, 0), projects.length - 1)
   const selected = projects[safeIndex]
 

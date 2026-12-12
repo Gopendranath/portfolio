@@ -1,7 +1,7 @@
 import { Box, type DOMElement, Text, useBoxMetrics } from 'ink'
 import { type ReactElement, useEffect, useRef } from 'react'
 import { principles, profile } from '../../content.ts'
-import { theme } from '../theme.ts'
+import { useTheme } from '../theme-context.tsx'
 
 export interface AboutProps {
   readonly offset: number
@@ -9,6 +9,7 @@ export interface AboutProps {
 }
 
 export function About({ offset, onOffsetChange }: AboutProps): ReactElement {
+  const { theme } = useTheme()
   const viewportRef = useRef<DOMElement>(null)
   const contentRef = useRef<DOMElement>(null)
   const viewport = useBoxMetrics(viewportRef)

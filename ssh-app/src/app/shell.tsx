@@ -1,8 +1,9 @@
 import { Box, Text } from 'ink'
 import type { ReactElement, ReactNode } from 'react'
-import { MIN_COLUMNS, MIN_ROWS, theme } from './theme.ts'
+import { MIN_COLUMNS, MIN_ROWS } from './theme.ts'
+import { useTheme } from './theme-context.tsx'
 
-export type ScreenId = 'home' | 'projects' | 'about' | 'contact'
+export type ScreenId = 'home' | 'projects' | 'about' | 'contact' | 'chat' | 'more'
 
 export interface ShellProps {
   readonly active: ScreenId
@@ -18,13 +19,22 @@ const TABS: ReadonlyArray<{ id: ScreenId; label: string }> = [
   { id: 'projects', label: 'projects' },
   { id: 'about', label: 'about' },
   { id: 'contact', label: 'contact' },
+  { id: 'chat', label: 'chat' },
+  { id: 'more', label: 'more' },
 ]
 
 export function Shell(props: ShellProps): ReactElement {
+  const { theme } = useTheme()
   const width = Math.max(props.columns, MIN_COLUMNS)
 
   return (
-    <Box flexDirection="column" width={width} height={props.rows} paddingX={1}>
+    <Box
+      flexDirection="column"
+      width={width}
+      height={props.rows}
+      paddingX={1}
+      backgroundColor={theme.canvas}
+    >
       <Box justifyContent="space-between">
         <Text>
           <Text bold color={theme.accent}>
@@ -37,7 +47,7 @@ export function Shell(props: ShellProps): ReactElement {
 
       <Box marginTop={1}>
         {TABS.map((tab) => (
-          <Box key={tab.id} marginRight={2}>
+          <Box key={tab.id} marginRight={1}>
             <Text
               color={props.active === tab.id ? theme.accent : theme.muted}
               bold={props.active === tab.id}

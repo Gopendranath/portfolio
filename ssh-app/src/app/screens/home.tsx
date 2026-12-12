@@ -1,10 +1,11 @@
 import { Box, Text } from 'ink'
 import type { ReactElement } from 'react'
 import { profile } from '../../content.ts'
-import { theme } from '../theme.ts'
+import { useTheme } from '../theme-context.tsx'
 import { formatIstTime } from '../time.ts'
 
 export function Home(): ReactElement {
+  const { theme } = useTheme()
   return (
     <Box flexDirection="column">
       <Text bold color={theme.accent}>

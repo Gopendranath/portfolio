@@ -5,19 +5,21 @@ import { projects } from '../content.ts'
 import { About } from './screens/about.tsx'
 import { Contact } from './screens/contact.tsx'
 import { Home } from './screens/home.tsx'
+import { More } from './screens/more.tsx'
 import { Projects } from './screens/projects.tsx'
 import { MIN_COLUMNS, MIN_ROWS, type ScreenId, Shell } from './shell.tsx'
-import { theme } from './theme.ts'
+import { ThemeProvider, useTheme } from './theme-context.tsx'
 
 export interface AppProps {
   readonly username: string
   readonly onQuit?: () => void
 }
 
-const SCREENS: readonly ScreenId[] = ['home', 'projects', 'about', 'contact']
+const SCREENS: readonly ScreenId[] = ['home', 'projects', 'about', 'contact', 'chat', 'more']
 const MAX_PASTE = 256
 
 function Help(): ReactElement {
+  const { theme } = useTheme()
   return (
     <Box
       flexDirection="column"
@@ -30,10 +32,13 @@ function Help(): ReactElement {
         keys
       </Text>
       <Text>
-        <Text color={theme.muted}>←/→ or 1-4 </Text>switch screens
+        <Text color={theme.muted}>←/→ or 1-6 </Text>switch screens
       </Text>
       <Text>
         <Text color={theme.muted}>↑/↓ or j/k </Text>move / scroll
+      </Text>
+      <Text>
+        <Text color={theme.muted}>t </Text>theme
       </Text>
       <Text>
         <Text color={theme.muted}>? </Text>toggle help
@@ -46,6 +51,7 @@ function Help(): ReactElement {
 }
 
 function TooSmall({ columns, rows }: { columns: number; rows: number }): ReactElement {
+  const { theme } = useTheme()
   return (
     <Box
       flexDirection="column"
@@ -53,6 +59,7 @@ function TooSmall({ columns, rows }: { columns: number; rows: number }): ReactEl
       height={Math.max(rows, 1)}
       alignItems="center"
       justifyContent="center"
+      backgroundColor={theme.canvas}
     >
       <Text color={theme.accent}>Terminal too small</Text>
       <Text color={theme.muted}>
@@ -62,9 +69,22 @@ function TooSmall({ columns, rows }: { columns: number; rows: number }): ReactEl
   )
 }
 
-export function App({ username, onQuit }: AppProps): ReactElement {
+function ChatPlaceholder(): ReactElement {
+  const { theme } = useTheme()
+  return (
+    <Box flexDirection="column">
+      <Text bold color={theme.accent}>
+        Chat
+      </Text>
+      <Text color={theme.muted}>GitHub-linked chat is being wired up.</Text>
+    </Box>
+  )
+}
+
+function AppBody({ username, onQuit }: AppProps): ReactElement {
   const { exit } = useApp()
   const { columns, rows } = useWindowSize()
+  const { cycleTheme } = useTheme()
   const [screen, setScreen] = useState<ScreenId>('home')
   const [projectIndex, setProjectIndex] = useState(0)
   const [aboutOffset, setAboutOffset] = useState(0)
@@ -104,15 +124,20 @@ export function App({ username, onQuit }: AppProps): ReactElement {
       return
     }
 
-    if (key.leftArrow || input === 'h') {
+    if (input === 't') {
+      cycleTheme()
+      return
+    }
+
+    if (screen !== 'more' && (key.leftArrow || input === 'h')) {
       moveScreen(-1)
       return
     }
-    if (key.rightArrow || input === 'l') {
+    if (screen !== 'more' && (key.rightArrow || input === 'l')) {
       moveScreen(1)
       return
     }
-    if (/^[1-4]$/.test(input)) {
+    if (/^[1-6]$/.test(input)) {
       setScreen(SCREENS[Number(input) - 1] ?? 'home')
       return
     }
@@ -148,6 +173,10 @@ export function App({ username, onQuit }: AppProps): ReactElement {
     view = <About offset={aboutOffset} onOffsetChange={setAboutOffset} />
   } else if (screen === 'contact') {
     view = <Contact />
+  } else if (screen === 'chat') {
+    view = <ChatPlaceholder />
+  } else if (screen === 'more') {
+    view = <More />
   } else {
     view = <Home />
   }
@@ -156,5 +185,13 @@ export function App({ username, onQuit }: AppProps): ReactElement {
     <Shell active={screen} username={username} columns={columns} rows={rows} helpOpen={helpOpen}>
       {view}
     </Shell>
+  )
+}
+
+export function App({ username, onQuit }: AppProps): ReactElement {
+  return (
+    <ThemeProvider>
+      <AppBody username={username} onQuit={onQuit} />
+    </ThemeProvider>
   )
 }
