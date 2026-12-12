@@ -161,6 +161,11 @@ See `src/assets/avatar/README.md` for the ffmpeg regeneration commands.
 SSH, no password, no shell. It is a separate Node service under
 [`ssh-app/`](ssh-app/README.md), built with `ssh2`, Ink 8, and React 19.
 
+It includes a GitHub-paired chat tab backed by the same Neon chat API and
+conversation history as the website, plus four live terminal themes. The chat
+token is short-lived and memory-only; the site's `/ssh` page links a terminal to
+the signed-in GitHub account.
+
 ```bash
 pnpm dev:ssh                  # local server on port 2222
 ssh -p 2222 localhost         # second terminal

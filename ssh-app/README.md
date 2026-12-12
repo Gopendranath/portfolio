@@ -45,11 +45,43 @@ The first run generates `ssh-app/host.key`. The key is gitignored. Use
 | `HOST_KEY_PATH` | `./host.key` | Local key fallback |
 | `SSH_HOST_KEY_B64` | unset | Base64 ed25519 PEM; preferred in production |
 | `SSH_HOST_KEY` | unset | Raw PEM fallback |
+| `CHAT_API_URL` | unset | Chat API base URL; chat tab is unavailable when unset |
+| `SSH_PAIR_URL` | `https://gopendra.is-a.dev/ssh` | Pairing page printed in the TUI |
+| `SSH_PAIRING_SECRET` | unset | Bearer secret for pairing start; must match the function |
+| `CHAT_MAX_MESSAGES` | `20` | Client-side sends per SSH session |
 | `LOG_LEVEL` | `info` | `info` or `debug` |
 | `APP_VERSION` | `dev` | Reported by `/healthz` |
 
 Set `PROXY_PROTOCOL=required` only behind Fly or another trusted TCP proxy.
 Fly's proxy hides the client IP unless the PROXY v1 line is parsed.
+
+## Chat
+
+The chat tab is a client of the website's existing chat API. It does not have
+its own database or identity system.
+
+1. The TUI calls the pairing start endpoint and prints the pairing page URL and
+   an eight-character code.
+2. Open `SSH_PAIR_URL` on the website, sign in with GitHub, and enter the code.
+3. The TUI polls with its private pairing secret, receives a short-lived signed
+   token, and uses the assistant and history endpoints.
+
+The token lasts 20 minutes, matches the SSH session cap, and is kept in memory.
+Chat history is the latest assistant conversation from the website; older
+messages stay on the site. Pairing codes expire after 10 minutes.
+
+Local chat requires the root `.env.local` secrets `SSH_CHAT_JWT_SECRET` and
+`SSH_PAIRING_SECRET` plus the same pairing secret in the SSH process:
+
+```bash
+CHAT_API_URL=http://localhost:8787 \
+SSH_PAIR_URL=http://localhost:5173/ssh \
+SSH_PAIRING_SECRET=... \
+pnpm dev:ssh
+```
+
+If `CHAT_API_URL` or `SSH_PAIRING_SECRET` is missing, the Chat tab shows an
+unavailable notice and the rest of the TUI works normally.
 
 ## Host key
 
@@ -99,9 +131,14 @@ fly auth login
 fly apps create portfolio-ssh
 fly ips allocate-v4 -a portfolio-ssh
 fly secrets set SSH_HOST_KEY_B64="$(pnpm --silent --filter @portfolio/ssh-app key:generate)" -a portfolio-ssh
+fly secrets set CHAT_API_URL="<functions-base-url>" SSH_PAIRING_SECRET="<pairing-secret>" -a portfolio-ssh
 fly deploy --config ssh-app/fly.toml
 fly status -a portfolio-ssh
 ```
+
+Set `SSH_CHAT_JWT_SECRET` and the same `SSH_PAIRING_SECRET` in the Neon
+function environment, apply `005_ssh_pairings.sql`, and deploy the website with
+`/ssh` before enabling terminal chat.
 
 Port 22 needs a **dedicated IPv4** because Fly's shared IPv4 only serves ports
 80/443 or TLS-wrapped TCP. The machine is a 512 MB shared CPU with auto-stop
@@ -128,7 +165,11 @@ production checks.
 - Accepts `none` and any password. Only `shell` sessions are accepted.
 - Rejects `exec`, `sftp`, X11, agent forwarding, TCP forwarding, and stream-local
   forwarding.
-- No shell, filesystem, or network API is exposed to the TUI.
+- No shell or filesystem API is exposed to the TUI. The only outbound network
+  calls are the configured chat API and pairing endpoints.
+- Chat requires a GitHub pairing; messages use the same user identity, AI
+  eligibility, and rate limits as the website. Pairing codes and tokens are
+  kept in memory and never logged.
 - Per-IP and global connection caps, a connection rate limit, an auth deadline,
   an idle timeout, and a hard session timeout are always active.
 - Logs are JSON lines with session id, IP, sanitized username, duration, and
