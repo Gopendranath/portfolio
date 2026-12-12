@@ -102,7 +102,9 @@ describe('pollPairing and waitForPairing', () => {
     const expired = { ...start, expiresAt: new Date(Date.now() - 1_000).toISOString() }
     const fetchImpl = vi.fn(async () => json({ status: 'pending' }))
 
-    await expect(waitForPairing(expired, options(fetchImpl, 1))).rejects.toBeInstanceOf(PairingError)
+    await expect(waitForPairing(expired, options(fetchImpl, 1))).rejects.toBeInstanceOf(
+      PairingError,
+    )
     expect(fetchImpl).not.toHaveBeenCalled()
   })
 })
