@@ -1,5 +1,6 @@
 import './force-color.ts'
 import { renderApp } from './app/render.tsx'
+import { toChatConfig } from './chat/config.ts'
 import { loadConfig } from './config.ts'
 import { createHealthServer } from './health.ts'
 import { loadHostKey } from './host-key.ts'
@@ -34,7 +35,8 @@ async function main(): Promise<void> {
     rateLimitMax: config.rateLimitMax,
     rateLimitWindowMs: config.rateLimitWindowMs,
     logger,
-    renderSession: (ctx) => renderApp({ username: ctx.username, stream: ctx.stream }),
+    renderSession: (ctx) =>
+      renderApp({ username: ctx.username, stream: ctx.stream, chat: toChatConfig(config) }),
   })
 
   const health = createHealthServer({

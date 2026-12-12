@@ -11,6 +11,7 @@ export interface ShellProps {
   readonly columns: number
   readonly rows: number
   readonly helpOpen: boolean
+  readonly hint?: string
   readonly children: ReactNode
 }
 
@@ -72,7 +73,9 @@ export function Shell(props: ShellProps): ReactElement {
 
       <Box justifyContent="space-between" marginTop={1}>
         <Text color={theme.muted}>
-          {props.helpOpen ? '? close help · q quit' : '←→ tabs · ↑↓ move · ? help · q quit'}
+          {props.helpOpen
+            ? '? close help · q quit'
+            : (props.hint ?? '←→ tabs · ↑↓ move · ? help · q quit')}
         </Text>
         <Text color={theme.muted}>ssh as {props.username}</Text>
       </Box>

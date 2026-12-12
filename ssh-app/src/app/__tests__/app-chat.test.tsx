@@ -1,0 +1,126 @@
+import { render } from 'ink-testing-library'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+const hook = vi.hoisted(() => {
+  interface HookState {
+    status: string
+    pairCode: string | null
+    pairUrl: string | null
+    login: string | null
+    lockReason: string | null
+    messages: Array<{
+      id: string
+      author: 'user' | 'assistant'
+      body: string
+      status: string
+    }>
+    draft: string
+    sending: boolean
+    streaming: boolean
+    error: string | null
+    notice: string | null
+    sentCount: number
+  }
+
+  const state: HookState = {
+    status: 'signed-out',
+    pairCode: null,
+    pairUrl: null,
+    login: null,
+    lockReason: null,
+    messages: [],
+    draft: '',
+    sending: false,
+    streaming: false,
+    error: null,
+    notice: null,
+    sentCount: 0,
+  }
+
+  return {
+    state,
+    beginPairing: vi.fn(),
+    cancelPairing: vi.fn(),
+    send: vi.fn(),
+    stop: vi.fn(),
+    reload: vi.fn(),
+    dismissError: vi.fn(),
+    setDraft: vi.fn(),
+    dispose: vi.fn(),
+  }
+})
+
+vi.mock('../../chat/use-chat.ts', () => ({
+  useChat: () => ({
+    getState: () => hook.state,
+    subscribe: () => () => {},
+    beginPairing: hook.beginPairing,
+    cancelPairing: hook.cancelPairing,
+    send: hook.send,
+    stop: hook.stop,
+    reload: hook.reload,
+    dismissError: hook.dismissError,
+    setDraft: hook.setDraft,
+    dispose: hook.dispose,
+  }),
+}))
+
+import { App } from '../app.tsx'
+
+const settle = () => new Promise((resolve) => setTimeout(resolve, 20))
+
+beforeEach(() => {
+  hook.state = {
+    ...hook.state,
+    status: 'signed-out',
+    messages: [],
+    draft: '',
+    error: null,
+    notice: null,
+    sending: false,
+    streaming: false,
+  }
+  hook.beginPairing.mockReset()
+  hook.setDraft.mockReset()
+})
+
+describe('App chat routing', () => {
+  it('opens Chat on 5 and starts pairing on Enter', async () => {
+    const app = render(<App username="tester" />)
+    app.stdin.write('5')
+    await settle()
+    expect(app.lastFrame()).toContain('Chat')
+
+    app.stdin.write('\r')
+    await settle()
+    expect(hook.beginPairing).toHaveBeenCalled()
+  })
+
+  it('typing while composing does not quit or switch tabs', async () => {
+    hook.state = { ...hook.state, status: 'ready', login: 'visitor' }
+    const onQuit = vi.fn()
+    const app = render(<App username="tester" onQuit={onQuit} />)
+
+    app.stdin.write('5')
+    await settle()
+    app.stdin.write('\r')
+    await settle()
+    app.stdin.write('q')
+    await settle()
+
+    expect(hook.setDraft).toHaveBeenCalledWith('q')
+    expect(onQuit).not.toHaveBeenCalled()
+    expect(app.lastFrame()).toContain('[ chat ]')
+  })
+
+  it('starts a new pairing with a', async () => {
+    hook.state = { ...hook.state, status: 'ready', login: 'visitor' }
+    const app = render(<App username="tester" />)
+    app.stdin.write('5')
+    await settle()
+    app.stdin.write('a')
+    await settle()
+
+    expect(hook.beginPairing).toHaveBeenCalled()
+  })
+})

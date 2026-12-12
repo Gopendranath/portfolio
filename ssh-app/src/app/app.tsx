@@ -1,8 +1,11 @@
 import { Box, Text, useApp, useInput, useWindowSize } from 'ink'
 import type { ReactElement } from 'react'
 import { useState } from 'react'
+import { type ChatAppConfig, DEFAULT_CHAT_APP_CONFIG } from '../chat/config.ts'
+import { useChat } from '../chat/use-chat.ts'
 import { projects } from '../content.ts'
 import { About } from './screens/about.tsx'
+import { Chat } from './screens/chat.tsx'
 import { Contact } from './screens/contact.tsx'
 import { Home } from './screens/home.tsx'
 import { More } from './screens/more.tsx'
@@ -13,6 +16,7 @@ import { ThemeProvider, useTheme } from './theme-context.tsx'
 export interface AppProps {
   readonly username: string
   readonly onQuit?: () => void
+  readonly chat?: ChatAppConfig
 }
 
 const SCREENS: readonly ScreenId[] = ['home', 'projects', 'about', 'contact', 'chat', 'more']
@@ -69,26 +73,41 @@ function TooSmall({ columns, rows }: { columns: number; rows: number }): ReactEl
   )
 }
 
-function ChatPlaceholder(): ReactElement {
-  const { theme } = useTheme()
-  return (
-    <Box flexDirection="column">
-      <Text bold color={theme.accent}>
-        Chat
-      </Text>
-      <Text color={theme.muted}>GitHub-linked chat is being wired up.</Text>
-    </Box>
-  )
-}
-
-function AppBody({ username, onQuit }: AppProps): ReactElement {
+function AppBody({ username, onQuit, chat = DEFAULT_CHAT_APP_CONFIG }: AppProps): ReactElement {
   const { exit } = useApp()
   const { columns, rows } = useWindowSize()
   const { cycleTheme } = useTheme()
+  const controller = useChat(chat)
+  const chatState = controller.getState()
   const [screen, setScreen] = useState<ScreenId>('home')
   const [projectIndex, setProjectIndex] = useState(0)
   const [aboutOffset, setAboutOffset] = useState(0)
   const [helpOpen, setHelpOpen] = useState(false)
+  const [chatComposing, setChatComposing] = useState(false)
+
+  const chatHint = (() => {
+    if (screen !== 'chat') {
+      return undefined
+    }
+    if (chatState.status === 'pairing') {
+      return 'esc cancel · waiting for github'
+    }
+    if (chatState.status === 'linking') {
+      return 'checking access…'
+    }
+    if (chatState.status === 'signed-out') {
+      return 'enter link terminal · q quit'
+    }
+    if (chatState.status === 'locked') {
+      return 'r retry · a link another account'
+    }
+    if (chatState.status === 'ready') {
+      return chatComposing
+        ? 'enter send · esc stop/back · ↑↓ scroll'
+        : 'enter or i type · ↑↓ scroll · a link again'
+    }
+    return undefined
+  })()
 
   const quit = (): void => {
     if (onQuit) {
@@ -99,6 +118,7 @@ function AppBody({ username, onQuit }: AppProps): ReactElement {
   }
 
   const moveScreen = (delta: number): void => {
+    setChatComposing(false)
     setScreen((current) => {
       const index = SCREENS.indexOf(current)
       return SCREENS[(index + delta + SCREENS.length) % SCREENS.length] ?? 'home'
@@ -110,12 +130,22 @@ function AppBody({ username, onQuit }: AppProps): ReactElement {
       return
     }
 
-    if ((key.ctrl && input === 'c') || input === 'q') {
+    if (key.ctrl && input === 'c') {
+      quit()
+      return
+    }
+
+    if (screen === 'chat' && chatComposing) {
+      return
+    }
+
+    if (input === 'q') {
       quit()
       return
     }
 
     if (input === '?') {
+      setChatComposing(false)
       setHelpOpen((open) => !open)
       return
     }
@@ -138,7 +168,29 @@ function AppBody({ username, onQuit }: AppProps): ReactElement {
       return
     }
     if (/^[1-6]$/.test(input)) {
+      setChatComposing(false)
       setScreen(SCREENS[Number(input) - 1] ?? 'home')
+      return
+    }
+
+    if (screen === 'chat') {
+      if (key.return || input === 'i') {
+        if (chatState.status === 'signed-out') {
+          controller.beginPairing()
+        } else if (chatState.status === 'ready') {
+          setChatComposing(true)
+        } else if (chatState.status === 'locked') {
+          controller.reload()
+        }
+        return
+      }
+      if (input === 'a') {
+        controller.beginPairing()
+        return
+      }
+      if (input === 'r') {
+        controller.reload()
+      }
       return
     }
 
@@ -174,7 +226,14 @@ function AppBody({ username, onQuit }: AppProps): ReactElement {
   } else if (screen === 'contact') {
     view = <Contact />
   } else if (screen === 'chat') {
-    view = <ChatPlaceholder />
+    view = (
+      <Chat
+        chat={controller}
+        composing={chatComposing}
+        setComposing={setChatComposing}
+        active={!helpOpen}
+      />
+    )
   } else if (screen === 'more') {
     view = <More />
   } else {
@@ -182,16 +241,23 @@ function AppBody({ username, onQuit }: AppProps): ReactElement {
   }
 
   return (
-    <Shell active={screen} username={username} columns={columns} rows={rows} helpOpen={helpOpen}>
+    <Shell
+      active={screen}
+      username={username}
+      columns={columns}
+      rows={rows}
+      helpOpen={helpOpen}
+      hint={chatHint}
+    >
       {view}
     </Shell>
   )
 }
 
-export function App({ username, onQuit }: AppProps): ReactElement {
+export function App({ username, onQuit, chat = DEFAULT_CHAT_APP_CONFIG }: AppProps): ReactElement {
   return (
     <ThemeProvider>
-      <AppBody username={username} onQuit={onQuit} />
+      <AppBody username={username} onQuit={onQuit} chat={chat} />
     </ThemeProvider>
   )
 }

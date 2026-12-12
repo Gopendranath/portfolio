@@ -1,11 +1,13 @@
 import '../force-color.ts'
 import { render } from 'ink'
+import { type ChatAppConfig, DEFAULT_CHAT_APP_CONFIG } from '../chat/config.ts'
 import type { PtyStream } from '../stream.ts'
 import { App } from './app.tsx'
 
 export interface RenderAppOptions {
   readonly username: string
   readonly stream: PtyStream
+  readonly chat?: ChatAppConfig
 }
 
 export interface RenderedSession {
@@ -29,10 +31,14 @@ async function waitForExit(instance: ReturnType<typeof render>): Promise<void> {
   })
 }
 
-export function renderApp({ username, stream }: RenderAppOptions): RenderedSession {
+export function renderApp({
+  username,
+  stream,
+  chat = DEFAULT_CHAT_APP_CONFIG,
+}: RenderAppOptions): RenderedSession {
   let finished = false
 
-  const instance = render(<App username={username} />, {
+  const instance = render(<App username={username} chat={chat} />, {
     stdin: stream as unknown as NodeJS.ReadStream,
     stdout: stream as unknown as NodeJS.WriteStream,
     stderr: stream as unknown as NodeJS.WriteStream,
