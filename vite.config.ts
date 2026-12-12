@@ -6,10 +6,19 @@ import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 // Anything imported by this config is also loaded by Vite's native config
 // loader, which needs explicit extensions (and no directory indexes).
+import { principles } from './src/data/about.ts'
 import { navItems } from './src/data/navigation.ts'
 import { pageMeta } from './src/data/pages.ts'
 import { profile } from './src/data/profile.ts'
 import { projects } from './src/data/projects.ts'
+import type { AgentContentInput } from './src/lib/agent-content.ts'
+import {
+  createJsonLd,
+  renderAgentData,
+  renderLlmsFullTxt,
+  renderLlmsTxt,
+  renderSitemapXml,
+} from './src/lib/agent-content.ts'
 import { ACCENT_STORAGE_KEY, accentPalettes, DEFAULT_ACCENT } from './src/lib/appearance.ts'
 import { PREFERENCES_STORAGE_KEY } from './src/lib/preferences.ts'
 import { SITE_DESCRIPTION, SITE_ORIGIN, SITE_TITLE } from './src/lib/seo.ts'
@@ -83,73 +92,160 @@ function createArdManifest(origin: string) {
 
 /**
  * The resource the ARD entry points at. It carries the same ARD core so it also
- * validates as a manifest, plus the site-catalog members (`pages`, `tools`)
- * that ARD ignores as transport-defined.
+ * validates as a manifest, plus the site-catalog members (`pages`, `tools`,
+ * `resources`) that ARD ignores as transport-defined.
  */
 function createSiteCatalog(origin: string) {
-  const pageDescriptions: Partial<Record<string, string>> = {
-    '/': pageMeta.home.description,
-    '/projects': pageMeta.projects.description,
-    '/about': pageMeta.about.description,
-    '/contact': pageMeta.contact.description,
-    '/chat': pageMeta.chat.description,
-    '/more': pageMeta.more.description,
-  }
-
   return {
     ...createArdManifest(origin),
     name: `${profile.name} Portfolio`,
     url: `${origin}/`,
     description: `${SITE_DESCRIPTION.replace(/\.$/, '')}. Includes project summaries, technical stack, contact details, and ${agentTools.length} read-only WebMCP tools.`,
-    pages: navItems.map((item) => ({
-      title: item.label,
-      path: item.to,
-      description: pageDescriptions[item.to] ?? '',
-    })),
+    pages: agentPages,
     tools: agentTools.map((tool) => ({
       name: tool.name,
       description: tool.description,
     })),
+    resources: [
+      {
+        name: 'llms.txt',
+        url: `${origin}/llms.txt`,
+        type: 'text/plain',
+        description: 'Concise agent-readable summary with links to the full content.',
+      },
+      {
+        name: 'llms-full.txt',
+        url: `${origin}/llms-full.txt`,
+        type: 'text/plain',
+        description: 'Complete profile, projects, stack, and contact details in Markdown.',
+      },
+      {
+        name: 'agent-data.json',
+        url: `${origin}/agent-data.json`,
+        type: 'application/json',
+        description: 'Structured profile, project, stack, and page data.',
+      },
+      {
+        name: 'sitemap.xml',
+        url: `${origin}/sitemap.xml`,
+        type: 'application/xml',
+        description: 'Every public page on the site.',
+      },
+    ],
   }
 }
 
-const manifestEntries = [
-  { fileName: '.well-known/ard.json', catalog: false },
-  { fileName: '.well-known/ai-catalog.json', catalog: false },
-  { fileName: 'agent-catalog.json', catalog: true },
-] as const
+const pageDescriptions: Record<string, string> = {
+  '/': pageMeta.home.description,
+  '/projects': pageMeta.projects.description,
+  '/about': pageMeta.about.description,
+  '/contact': pageMeta.contact.description,
+  '/chat': pageMeta.chat.description,
+  '/more': pageMeta.more.description,
+}
 
-function agentManifestPlugin(): Plugin {
-  const payload = (origin: string, catalog: boolean) =>
-    `${JSON.stringify(catalog ? createSiteCatalog(origin) : createArdManifest(origin), null, 2)}\n`
+const agentPages = navItems.map((item) => ({
+  title: item.label,
+  path: item.to,
+  description: pageDescriptions[item.to] ?? '',
+}))
+
+function createAgentInput(origin: string): AgentContentInput {
+  const github = profile.socials.find((social) => social.id === 'github')?.href
+  const imageUrl = github
+    ? `${github.replace(/\/+$/, '')}.png?size=460`
+    : `${SITE_ORIGIN}/og-image.png`
 
   return {
-    name: 'agent-manifest',
+    origin,
+    siteTitle: SITE_TITLE,
+    siteDescription: SITE_DESCRIPTION,
+    imageUrl,
+    profile,
+    projects,
+    principles,
+    pages: agentPages,
+  }
+}
+
+interface AgentAsset {
+  fileName: string
+  source: string
+  contentType: string
+}
+
+function createAgentAssets(origin: string): AgentAsset[] {
+  const input = createAgentInput(origin)
+  const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`
+
+  return [
+    {
+      fileName: 'llms.txt',
+      source: renderLlmsTxt(input),
+      contentType: 'text/plain; charset=utf-8',
+    },
+    {
+      fileName: 'llms-full.txt',
+      source: renderLlmsFullTxt(input),
+      contentType: 'text/plain; charset=utf-8',
+    },
+    {
+      fileName: 'agent-data.json',
+      source: renderAgentData(input),
+      contentType: 'application/json; charset=utf-8',
+    },
+    {
+      fileName: 'sitemap.xml',
+      source: renderSitemapXml(input),
+      contentType: 'application/xml; charset=utf-8',
+    },
+    {
+      fileName: '.well-known/ard.json',
+      source: json(createArdManifest(origin)),
+      contentType: 'application/json; charset=utf-8',
+    },
+    {
+      fileName: '.well-known/ai-catalog.json',
+      source: json(createArdManifest(origin)),
+      contentType: 'application/json; charset=utf-8',
+    },
+    {
+      fileName: 'agent-catalog.json',
+      source: json(createSiteCatalog(origin)),
+      contentType: 'application/json; charset=utf-8',
+    },
+  ]
+}
+
+function agentDiscoveryPlugin(): Plugin {
+  return {
+    name: 'agent-discovery',
     configureServer(server) {
       const origin = `http://localhost:${server.config.server.port ?? 5173}`
+      const assets = createAgentAssets(origin)
 
       server.middlewares.use((request, response, next) => {
         const path = (request.url?.split('?')[0] ?? '').replace(/^\//, '')
-        const entry = manifestEntries.find((candidate) => candidate.fileName === path)
+        const asset = assets.find((candidate) => candidate.fileName === path)
 
-        if (!entry) {
+        if (!asset) {
           next()
           return
         }
 
         response.statusCode = 200
-        response.setHeader('Content-Type', 'application/json; charset=utf-8')
-        response.end(payload(origin, entry.catalog))
+        response.setHeader('Content-Type', asset.contentType)
+        response.end(asset.source)
       })
     },
     generateBundle() {
       const origin = resolveSiteOrigin()
 
-      for (const entry of manifestEntries) {
+      for (const asset of createAgentAssets(origin)) {
         this.emitFile({
           type: 'asset',
-          fileName: entry.fileName,
-          source: payload(origin, entry.catalog),
+          fileName: asset.fileName,
+          source: asset.source,
         })
       }
     },
@@ -199,6 +295,7 @@ function createHeadPlugin(): Plugin {
           '  }',
           '})()',
         ].join('\n')
+        const jsonLd = createJsonLd(createAgentInput(SITE_ORIGIN))
 
         return html
           .replaceAll('%SITE_TITLE%', SITE_TITLE)
@@ -206,6 +303,10 @@ function createHeadPlugin(): Plugin {
           .replaceAll('%SITE_ORIGIN%', SITE_ORIGIN)
           .replaceAll('%OG_IMAGE%', OG_IMAGE_URL)
           .replace("void '%ACCENT_BOOT%'", boot)
+          .replace(
+            '</head>',
+            `    <script type="application/ld+json">\n${jsonLd}\n    </script>\n  </head>`,
+          )
       },
     },
   }
@@ -223,7 +324,7 @@ export default defineConfig({
     tanstackRouter({ target: 'react', autoCodeSplitting: true }),
     react(),
     babel({ presets: [reactCompilerPreset()] }),
-    agentManifestPlugin(),
+    agentDiscoveryPlugin(),
     createHeadPlugin(),
   ],
 })

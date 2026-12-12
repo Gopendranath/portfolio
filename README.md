@@ -90,17 +90,23 @@ Tests live in `__tests__` folders beside the module they cover.
 
 ## Generated shell
 
-`vite.config.ts` generates three things from app constants, so nothing drifts:
+`vite.config.ts` generates the agent-facing documents from the same app constants the pages use, so nothing drifts:
 
-- the document head and pre-paint boot script (`index.html` tokens), so a stored accent never flashes the default lime,
+- the document head, JSON-LD graph, and pre-paint boot script (`index.html` tokens), so a stored accent never flashes the default lime,
+- `/llms.txt`, a concise v2.1-shaped map for LLM agents,
+- `/llms-full.txt`, the complete profile, bio, principles, projects, stack, and contact copy,
+- `/agent-data.json`, the same facts as structured JSON with absolute URLs,
+- `/sitemap.xml`, real XML for every public route,
 - the Agentic Resource Discovery manifest, emitted as `/.well-known/ard.json` and — for consumers still looking for the predecessor name — `/.well-known/ai-catalog.json`, both from one source,
-- `agent-catalog.json`, the resource that manifest entry points at. It carries the same ARD core (`specVersion` + `entries`) so it validates as a manifest too, plus the site-catalog members (`pages`, `tools`) that ARD ignores as transport-defined.
+- `agent-catalog.json`, the resource that manifest entry points at. It carries the same ARD core (`specVersion` + `entries`) so it validates as a manifest too, plus the site-catalog members (`pages`, `tools`, `resources`) that ARD ignores as transport-defined.
 
-All three documents validate with zero errors and zero warnings against the ARD conformance tester Lighthouse uses (`lighthouse/third-party/ard`). Discovery uses the modern signals only (`rel="ard"` and the `/.well-known/ard.json` path), so the audit reports no legacy-location warning. `Agentmap:` in `robots.txt` is deliberately not used: Lighthouse's robots.txt validator rejects it as an unknown directive, which costs SEO points.
+The agent content itself lives in `src/lib/agent-content.ts`. It takes the existing data as input and is tested in `src/lib/__tests__/agent-content.test.ts`. Do not hand-edit the generated files; change `src/data` instead. The HTML comment and alternate links in `index.html` advertise the resources to agents that only read the document shell.
+
+All three ARD documents validate with zero errors and zero warnings against the ARD conformance tester Lighthouse uses (`lighthouse/third-party/ard`). Discovery uses the modern signals only (`rel="ard"` and the `/.well-known/ard.json` path), so the audit reports no legacy-location warning. `Agentmap:` in `robots.txt` is deliberately not used: Lighthouse's robots.txt validator rejects it as an unknown directive, which costs SEO points. `robots.txt` points at the generated sitemap instead.
 
 ## Config imports
 
-Anything `vite.config.ts` imports is also loaded by Vite's `configLoader: 'native'`, which resolves specifiers itself: aliases do not apply there. So that small subgraph keeps relative, extension-explicit specifiers — in practice `src/data/pages.ts`, `src/lib/webmcp/profile-tools.ts`, and `src/lib/webmcp/project-tools.ts` — and Biome's `noRestrictedImports` override exempts exactly those three files. The rest of the app keeps extensionless `@/…` imports, valid under `moduleResolution: "bundler"`. If you add a module to that graph, use relative specifiers with the extension or Vite will warn.
+Anything `vite.config.ts` imports is also loaded by Vite's `configLoader: 'native'`, which resolves specifiers itself: aliases do not apply there. So that small subgraph keeps relative, extension-explicit specifiers — in practice `src/data/about.ts`, `src/data/pages.ts`, `src/lib/agent-content.ts`, `src/lib/webmcp/profile-tools.ts`, and `src/lib/webmcp/project-tools.ts` — and Biome's `noRestrictedImports` override exempts the files in that subgraph that need it. The rest of the app keeps extensionless `@/…` imports, valid under `moduleResolution: "bundler"`. If you add a module to that graph, use relative specifiers with the extension or Vite will warn.
 
 ## Preferences
 

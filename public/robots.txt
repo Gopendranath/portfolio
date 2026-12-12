@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://gopendra.is-a.dev/sitemap.xml
