@@ -145,7 +145,7 @@ export function App({ username, onQuit }: AppProps): ReactElement {
   } else if (screen === 'projects') {
     view = <Projects index={projectIndex} />
   } else if (screen === 'about') {
-    view = <About offset={aboutOffset} />
+    view = <About offset={aboutOffset} onOffsetChange={setAboutOffset} />
   } else if (screen === 'contact') {
     view = <Contact />
   } else {

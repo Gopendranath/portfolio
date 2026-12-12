@@ -98,7 +98,7 @@ afterEach(async () => {
 
 describe('ssh server', () => {
   it('accepts no-auth shell, renders the portfolio, and quits on q', async () => {
-    const { port } = await start()
+    const { port } = await start({ idleTimeoutMs: 30_000 })
     const client = await connect(port)
     const output = await new Promise<string>((resolve, reject) => {
       let buffer = ''
@@ -114,7 +114,7 @@ describe('ssh server', () => {
         })
         stream.on('close', () => resolve(buffer))
       })
-      setTimeout(() => reject(new Error('shell did not close')), 10_000)
+      setTimeout(() => reject(new Error('shell did not close after q')), 3_000)
     })
 
     expect(output).toContain('Gopendranath Sasmal')
@@ -196,6 +196,29 @@ describe('ssh server', () => {
 
     const second = await connect(port)
     expect(second).toBeDefined()
+    second.end()
+  })
+
+  it('releases the per-IP slot after an abrupt TCP reset', async () => {
+    const { port } = await start({ maxSessionsPerIp: 1 })
+    const first = await connect(port)
+    await shell(first)
+
+    const socket = (first as unknown as { _sock: import('node:net').Socket })._sock
+    socket.destroy()
+    await new Promise((resolve) => setTimeout(resolve, 700))
+
+    const second = new Client()
+    const ready = new Promise<void>((resolve, reject) => {
+      second
+        .on('ready', () => resolve())
+        .on('error', reject)
+        .on('close', () => reject(new Error('second client closed before ready')))
+        .connect({ host: '127.0.0.1', port, username: 'second' })
+      setTimeout(() => reject(new Error('second client timed out')), 2_000)
+    })
+
+    await expect(ready).resolves.toBeUndefined()
     second.end()
   })
 

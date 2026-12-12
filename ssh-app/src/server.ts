@@ -11,9 +11,20 @@ import { sanitizeUsername } from './text.ts'
 const { Server } = ssh2
 
 const GRACEFUL_CLOSE_MS = 3_000
+const RENDER_CLOSE_TIMEOUT_MS = 1_000
 const DEFAULT_TERM = 'xterm-256color'
 const DEFAULT_COLS = 80
 const DEFAULT_ROWS = 24
+
+function withTimeout(promise: Promise<void>, timeoutMs: number): Promise<void> {
+  let timer: NodeJS.Timeout | undefined
+  const timeout = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, timeoutMs)
+  })
+  return Promise.race([promise, timeout]).finally(() => {
+    if (timer) clearTimeout(timer)
+  })
+}
 
 export interface SshSessionContext {
   readonly sessionId: string
@@ -113,11 +124,10 @@ export function createSshServer(options: SshServerOptions): SshServer {
     }
     state.closing = true
     clearTimers(state)
-    shells.delete(client)
 
     if (state.rendered) {
       try {
-        await state.rendered.close(message)
+        await withTimeout(state.rendered.close(message), RENDER_CLOSE_TIMEOUT_MS)
       } catch (error) {
         logger.error('session_render_close_failed', {
           sessionId: state.id,
@@ -127,6 +137,7 @@ export function createSshServer(options: SshServerOptions): SshServer {
     }
 
     state.closed = true
+    shells.delete(client)
     connections.delete(client)
     registry.release(state.id)
     logger.info('session_close', {

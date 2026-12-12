@@ -38,4 +38,17 @@ describe('App', () => {
     expect(onQuit).not.toHaveBeenCalled()
     expect(app.lastFrame()).toContain('Gopendranath Sasmal')
   })
+
+  it('does not scroll the about screen past its content', async () => {
+    const app = render(<App username="tester" />)
+
+    app.stdin.write('3')
+    await settle()
+    for (let index = 0; index < 100; index += 1) {
+      app.stdin.write('j')
+    }
+    await settle()
+
+    expect(app.lastFrame()).toContain('Cloud & DevOps')
+  })
 })
