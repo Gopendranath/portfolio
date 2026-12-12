@@ -41,7 +41,7 @@ export function Projects({ index }: ProjectsProps): ReactElement | null {
           {selected.year} · {selected.stack.join(' · ')}
         </Text>
         <Box marginTop={1}>
-          <Text>{selected.summary}</Text>
+          <Text color={theme.ink}>{selected.summary}</Text>
         </Box>
         <Box marginTop={1} flexDirection="column">
           {selected.links.map((link) => (

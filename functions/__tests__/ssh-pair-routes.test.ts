@@ -20,6 +20,7 @@ vi.mock('../http/app-user', () => ({
 
 vi.mock('../chat/ssh-pairings', () => ({
   SSH_PAIRING_TTL_MS: 600_000,
+  cleanupExpiredPairings: vi.fn(),
   createPairing: vi.fn(),
   bindPairingForUser: vi.fn(),
   pollPairing: vi.fn(),
@@ -98,6 +99,13 @@ describe('ssh pairing routes', () => {
   it('reports unavailable when the start secret is not configured', async () => {
     delete process.env.SSH_PAIRING_SECRET
     expect((await startRequest()).status).toBe(503)
+  })
+
+  it('disables every pairing endpoint when the token secret is missing', async () => {
+    delete process.env.SSH_CHAT_JWT_SECRET
+    expect((await startRequest()).status).toBe(503)
+    expect((await bindRequest('ABCD-EFGH')).status).toBe(503)
+    expect((await pollRequest('ABCD-EFGH', 'pairing-secret')).status).toBe(503)
   })
 
   it('creates a pairing and returns a formatted code', async () => {

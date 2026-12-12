@@ -119,7 +119,8 @@ describe('chatReducer', () => {
     })
     const failed = chatReducer(sent, { type: 'stream-error', message: 'upstream failed' })
     expect(failed.error).toBe('upstream failed')
-    expect(failed.messages[1]?.status).toBe('failed')
+    expect(failed.messages).toHaveLength(1)
+    expect(failed.messages[0]?.status).toBe('complete')
 
     const expired = chatReducer(failed, { type: 'auth-expired', notice: 'Sign in again' })
     expect(expired.status).toBe('signed-out')

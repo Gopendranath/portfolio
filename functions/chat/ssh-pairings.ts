@@ -137,6 +137,9 @@ export async function pollPairing(
     await pool.query('delete from ssh_pairings where code = $1', [code])
     return 'expired'
   }
+  if (row.attempts >= SSH_PAIRING_MAX_ATTEMPTS) {
+    return 'bad_secret'
+  }
 
   const expected = Buffer.from(row.secret_hash, 'hex')
   const actual = Buffer.from(hashPairingSecret(secret), 'hex')

@@ -39,7 +39,7 @@ export function About({ offset, onOffsetChange }: AboutProps): ReactElement {
 
         {profile.about.map((paragraph) => (
           <Box key={paragraph.slice(0, 24)} marginTop={1}>
-            <Text>{paragraph}</Text>
+            <Text color={theme.ink}>{paragraph}</Text>
           </Box>
         ))}
 
@@ -49,7 +49,9 @@ export function About({ offset, onOffsetChange }: AboutProps): ReactElement {
           </Text>
           {principles.map((principle) => (
             <Text key={principle.title}>
-              <Text bold>{principle.title}</Text>
+              <Text bold color={theme.ink}>
+                {principle.title}
+              </Text>
               <Text color={theme.muted}> — {principle.body}</Text>
             </Text>
           ))}
@@ -60,7 +62,7 @@ export function About({ offset, onOffsetChange }: AboutProps): ReactElement {
             Stack
           </Text>
           {profile.stack.map((group) => (
-            <Text key={group.title}>
+            <Text key={group.title} color={theme.ink}>
               <Text color={theme.muted}>{group.title}: </Text>
               {group.items.join(', ')}
             </Text>

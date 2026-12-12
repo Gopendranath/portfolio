@@ -185,6 +185,9 @@ export async function waitForPairing(
     if (signal?.aborted) {
       throw abortError(signal)
     }
+    if (Number.isFinite(expiresAt) && expiresAt <= Date.now()) {
+      throw new PairingError('The pairing code expired', 'EXPIRED')
+    }
 
     const result = await pollPairing(start, options, signal)
     if (result.status === 'linked') {

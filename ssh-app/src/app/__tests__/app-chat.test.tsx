@@ -22,7 +22,7 @@ const hook = vi.hoisted(() => {
     sentCount: number
   }
 
-  const state: HookState = {
+  let state: HookState = {
     status: 'signed-out',
     pairCode: null,
     pairUrl: null,
@@ -38,7 +38,19 @@ const hook = vi.hoisted(() => {
   }
 
   return {
-    state,
+    get state() {
+      return state
+    },
+    set state(next: HookState) {
+      state = next
+    },
+    listeners: new Set<() => void>(),
+    setState(next: HookState) {
+      state = next
+      for (const listener of this.listeners) {
+        listener()
+      }
+    },
     beginPairing: vi.fn(),
     cancelPairing: vi.fn(),
     send: vi.fn(),
@@ -50,10 +62,14 @@ const hook = vi.hoisted(() => {
   }
 })
 
-vi.mock('../../chat/use-chat.ts', () => ({
-  useChat: () => ({
+vi.mock('../../chat/use-chat.ts', async () => {
+  const { useSyncExternalStore } = await import('react')
+  const controller = {
     getState: () => hook.state,
-    subscribe: () => () => {},
+    subscribe: (listener: () => void) => {
+      hook.listeners.add(listener)
+      return () => hook.listeners.delete(listener)
+    },
     beginPairing: hook.beginPairing,
     cancelPairing: hook.cancelPairing,
     send: hook.send,
@@ -62,8 +78,14 @@ vi.mock('../../chat/use-chat.ts', () => ({
     dismissError: hook.dismissError,
     setDraft: hook.setDraft,
     dispose: hook.dispose,
-  }),
-}))
+  }
+  return {
+    useChat: () => {
+      useSyncExternalStore(controller.subscribe, controller.getState, controller.getState)
+      return controller
+    },
+  }
+})
 
 import { App } from '../app.tsx'
 
@@ -122,5 +144,31 @@ describe('App chat routing', () => {
     await settle()
 
     expect(hook.beginPairing).toHaveBeenCalled()
+  })
+
+  it('recovers when auth expires while composing', async () => {
+    hook.state = { ...hook.state, status: 'ready', login: 'visitor' }
+    const onQuit = vi.fn()
+    const app = render(<App username="tester" onQuit={onQuit} />)
+
+    app.stdin.write('5')
+    await settle()
+    app.stdin.write('\r')
+    await settle()
+
+    hook.setState({ ...hook.state, status: 'signed-out' })
+    await settle()
+    await settle()
+
+    expect(app.lastFrame()).toContain('Press Enter to link this terminal.')
+
+    app.stdin.write('\r')
+    await settle()
+    await settle()
+    expect(hook.beginPairing).toHaveBeenCalled()
+
+    app.stdin.write('q')
+    await settle()
+    expect(onQuit).toHaveBeenCalled()
   })
 })

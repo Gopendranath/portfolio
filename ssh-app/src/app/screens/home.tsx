@@ -16,7 +16,7 @@ export function Home(): ReactElement {
       </Text>
 
       <Box marginTop={1}>
-        <Text>{profile.bio}</Text>
+        <Text color={theme.ink}>{profile.bio}</Text>
       </Box>
 
       <Box marginTop={1} flexDirection="column">
@@ -24,18 +24,18 @@ export function Home(): ReactElement {
           <Text color={theme.muted}>status </Text>
           <Text color={theme.accent}>{profile.availability}</Text>
         </Text>
-        <Text>
+        <Text color={theme.ink}>
           <Text color={theme.muted}>time </Text>
           {formatIstTime(new Date())}
         </Text>
-        <Text>
+        <Text color={theme.ink}>
           <Text color={theme.muted}>email </Text>
           {profile.email}
         </Text>
       </Box>
 
       <Box marginTop={1}>
-        <Text color={theme.muted}>Explore with ←/→ or 1-4. Press ? for keys.</Text>
+        <Text color={theme.muted}>Explore with ←/→ or 1-6. Press ? for keys.</Text>
       </Box>
     </Box>
   )

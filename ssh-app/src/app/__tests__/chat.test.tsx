@@ -34,10 +34,10 @@ function makeChat(overrides: Partial<ChatState> = {}) {
   return { chat, setState }
 }
 
-function renderChat(chat: ChatController, composing = false, active = true) {
+function renderChat(chat: ChatController, composing = false, active = true, columns = 100) {
   return render(
     <ThemeProvider>
-      <Harness chat={chat} composing={composing} active={active} />
+      <Harness chat={chat} composing={composing} active={active} columns={columns} />
     </ThemeProvider>,
   )
 }
@@ -46,13 +46,23 @@ function Harness({
   chat,
   composing,
   active,
+  columns,
 }: {
   chat: ChatController
   composing: boolean
   active: boolean
+  columns: number
 }) {
   useSyncExternalStore(chat.subscribe, chat.getState, chat.getState)
-  return <Chat chat={chat} composing={composing} setComposing={vi.fn()} active={active} />
+  return (
+    <Chat
+      chat={chat}
+      composing={composing}
+      setComposing={vi.fn()}
+      active={active}
+      columns={columns}
+    />
+  )
 }
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 20))
@@ -129,7 +139,7 @@ describe('Chat screen layout', () => {
     const app = render(
       <ThemeProvider>
         <Shell active="chat" username="tester" columns={70} rows={20} helpOpen={false}>
-          <Chat chat={chat} composing={false} setComposing={vi.fn()} active />
+          <Chat chat={chat} composing={false} setComposing={vi.fn()} active columns={70} />
         </Shell>
       </ThemeProvider>,
     )
@@ -137,6 +147,20 @@ describe('Chat screen layout', () => {
 
     expect(output).toContain('›')
     expect(output).toContain('example.com')
+  })
+
+  it('keeps a long draft and counter visible on one line at 70x20', async () => {
+    const { chat } = makeChat({
+      status: 'ready',
+      login: 'visitor',
+      draft: 'x'.repeat(1850),
+    })
+    const app = renderChat(chat, true, true, 70)
+    await settle()
+    const output = app.lastFrame() ?? ''
+
+    expect(output).toContain('█')
+    expect(output).toContain('1850/2000')
   })
 
   it('scrolls history with the arrow keys in navigation mode', async () => {
@@ -150,7 +174,7 @@ describe('Chat screen layout', () => {
     const app = render(
       <ThemeProvider>
         <Shell active="chat" username="tester" columns={70} rows={20} helpOpen={false}>
-          <Chat chat={chat} composing={false} setComposing={vi.fn()} active />
+          <Chat chat={chat} composing={false} setComposing={vi.fn()} active columns={70} />
         </Shell>
       </ThemeProvider>,
     )

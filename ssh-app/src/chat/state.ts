@@ -210,18 +210,28 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
           (message) => ({ ...message, status: 'complete' }),
         ),
       }
-    case 'stream-error':
+    case 'stream-error': {
+      const withoutEmptyStream = state.messages.filter(
+        (message) => !(message.status === 'streaming' && message.body.trim().length === 0),
+      )
+      const messages = updateMessage(
+        withoutEmptyStream,
+        (message) => message.status === 'streaming',
+        (message) => ({ ...message, status: 'failed' }),
+      )
+
       return {
         ...state,
         sending: false,
         streaming: false,
         error: action.message,
         messages: updateMessage(
-          state.messages,
-          (message) => message.status === 'streaming',
-          (message) => ({ ...message, status: 'failed' }),
+          messages,
+          (message) => message.status === 'sending',
+          (message) => ({ ...message, status: 'complete' }),
         ),
       }
+    }
     case 'stop': {
       const last = state.messages.at(-1)
       const dropEmptyStream = last?.status === 'streaming' && last.body.trim().length === 0 ? 1 : 0

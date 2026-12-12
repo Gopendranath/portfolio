@@ -109,6 +109,24 @@ describe.skipIf(!hasDatabase)('ssh pairings', () => {
     )
   })
 
+  it('locks a pairing after repeated bad secrets', async () => {
+    const pairingCode = code()
+    await createPairing(requirePool(), {
+      code: pairingCode,
+      secretHash: secretHash('correct-secret'),
+      expiresAt: new Date(Date.now() + 60_000),
+    })
+
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      await expect(pollPairing(requirePool(), pairingCode, 'wrong-secret')).resolves.toBe(
+        'bad_secret',
+      )
+    }
+    await expect(bindPairingForUser(requirePool(), 'auth-user-1', pairingCode)).resolves.toBe(
+      'locked',
+    )
+  })
+
   it('reports expired and missing codes', async () => {
     const pollCode = code()
     const bindCode = code()

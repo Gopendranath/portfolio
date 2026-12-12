@@ -58,6 +58,30 @@ describe('ssh chat tokens', () => {
     await expect(verifySshChatToken(token)).resolves.toBeNull()
   })
 
+  it('rejects a token with the wrong issuer', async () => {
+    const token = await new SignJWT({})
+      .setProtectedHeader({ alg: 'HS256' })
+      .setIssuer('someone-else')
+      .setAudience('portfolio-ssh')
+      .setSubject('auth-user-1')
+      .setExpirationTime('20m')
+      .sign(new TextEncoder().encode(secret))
+
+    await expect(verifySshChatToken(token)).resolves.toBeNull()
+  })
+
+  it('rejects a token signed with another secret', async () => {
+    const token = await new SignJWT({})
+      .setProtectedHeader({ alg: 'HS256' })
+      .setIssuer('portfolio-chat')
+      .setAudience('portfolio-ssh')
+      .setSubject('auth-user-1')
+      .setExpirationTime('20m')
+      .sign(new TextEncoder().encode('another-secret-0123456789abcdefghij'))
+
+    await expect(verifySshChatToken(token)).resolves.toBeNull()
+  })
+
   it('rejects an expired token', async () => {
     const old = new Date(Date.now() - 25 * 60 * 1000)
     const signed = await signSshChatToken('auth-user-1', old)

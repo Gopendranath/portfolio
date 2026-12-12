@@ -9,6 +9,7 @@ RUN pnpm install --frozen-lockfile --filter @portfolio/ssh-app
 
 COPY ssh-app ./ssh-app
 COPY src/data ./src/data
+COPY src/lib/ssh-pair ./src/lib/ssh-pair
 RUN pnpm --filter @portfolio/ssh-app build
 
 FROM node:24-bookworm-slim AS runtime

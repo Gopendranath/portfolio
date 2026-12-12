@@ -63,7 +63,6 @@ export function createChatController(config: ChatAppConfig): ChatController {
   let conversationId: string | null = null
   let pairAbort: AbortController | null = null
   let sendAbort: AbortController | null = null
-  const clientId = randomUUID().replaceAll('-', '')
 
   function publish(next: ChatState): void {
     state = next
@@ -170,6 +169,10 @@ export function createChatController(config: ChatAppConfig): ChatController {
       if (isAbort(error) || abort.signal.aborted) {
         return
       }
+      if (error instanceof PairingError && error.code === 'CHAT_UNAVAILABLE') {
+        dispatch({ type: 'unavailable', message: pairingMessage(error) })
+        return
+      }
       dispatch({ type: 'pairing-failed', message: pairingMessage(error) })
     } finally {
       if (pairAbort === abort) {
@@ -203,6 +206,7 @@ export function createChatController(config: ChatAppConfig): ChatController {
 
     const abort = new AbortController()
     sendAbort = abort
+    const clientId = randomUUID().replaceAll('-', '')
     dispatch({ type: 'send-start', id: `pending-${clientId}`, body })
 
     try {

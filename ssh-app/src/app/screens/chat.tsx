@@ -9,6 +9,7 @@ export interface ChatProps {
   readonly composing: boolean
   readonly setComposing: (value: boolean) => void
   readonly active: boolean
+  readonly columns: number
 }
 
 const MAX_MESSAGE_LENGTH = 2000
@@ -76,7 +77,7 @@ function StatusBody({
           Chat
         </Text>
         <Text color={theme.muted}>Chat uses GitHub.</Text>
-        <Text>Press Enter to link this terminal.</Text>
+        <Text color={theme.ink}>Press Enter to link this terminal.</Text>
         {state.notice ? <Text color={theme.accent}>{state.notice}</Text> : null}
         {state.error ? <Text color={ERROR_COLOR}>{state.error}</Text> : null}
       </>
@@ -89,9 +90,9 @@ function StatusBody({
         <Text bold color={theme.accent}>
           Chat
         </Text>
-        <Text>Open this URL in your browser:</Text>
+        <Text color={theme.ink}>Open this URL in your browser:</Text>
         <Text color={theme.accent}>{state.pairUrl}</Text>
-        <Text>Enter this code:</Text>
+        <Text color={theme.ink}>Enter this code:</Text>
         <Text bold color={theme.accent}>
           {state.pairCode ?? 'connecting…'}
         </Text>
@@ -106,7 +107,7 @@ function StatusBody({
         <Text bold color={theme.accent}>
           Chat
         </Text>
-        <Text>Signed in. Checking access…</Text>
+        <Text color={theme.ink}>Signed in. Checking access…</Text>
       </>
     )
   }
@@ -126,7 +127,7 @@ function StatusBody({
   return <MessageList state={state} />
 }
 
-export function Chat({ chat, composing, setComposing, active }: ChatProps): ReactElement {
+export function Chat({ chat, composing, setComposing, active, columns }: ChatProps): ReactElement {
   const { theme } = useTheme()
   const state = chat.getState()
   const viewportRef = useRef<DOMElement>(null)
@@ -141,8 +142,23 @@ export function Chat({ chat, composing, setComposing, active }: ChatProps): Reac
   const maxOffsetRef = useRef(0)
   maxOffsetRef.current = maxOffset
 
+  const counter = state.draft.length >= 1800 ? ` ${state.draft.length}/${MAX_MESSAGE_LENGTH}` : ''
+  const tailWidth = Math.max(8, columns - 6 - 2 - 1 - counter.length)
+  const draftTail =
+    state.draft.length > tailWidth
+      ? Array.from(state.draft).slice(-tailWidth).join('')
+      : state.draft
+
   useInput(
     (input, key) => {
+      if (key.upArrow) {
+        setScrollFromBottom((value) => Math.min(maxOffsetRef.current, value + 1))
+        return
+      }
+      if (key.downArrow) {
+        setScrollFromBottom((value) => Math.max(0, value - 1))
+        return
+      }
       if (key.escape) {
         if (state.streaming) {
           chat.stop()
@@ -189,7 +205,9 @@ export function Chat({ chat, composing, setComposing, active }: ChatProps): Reac
       } else if (key.downArrow) {
         setScrollFromBottom((value) => Math.max(0, value - 1))
       } else if (key.escape) {
-        if (state.status === 'pairing') {
+        if (state.streaming) {
+          chat.stop()
+        } else if (state.status === 'pairing') {
           chat.cancelPairing()
         } else {
           chat.dismissError()
@@ -236,14 +254,11 @@ export function Chat({ chat, composing, setComposing, active }: ChatProps): Reac
       {state.status === 'ready' ? (
         <Box flexShrink={0} marginTop={1}>
           <Text color={theme.accent}>› </Text>
-          <Text>{state.draft}</Text>
-          {composing ? <Text color={theme.accent}>█</Text> : null}
-          {state.draft.length >= 1800 ? (
-            <Text color={theme.muted}>
-              {' '}
-              {state.draft.length}/{MAX_MESSAGE_LENGTH}
-            </Text>
-          ) : null}
+          <Text color={theme.ink}>
+            {draftTail}
+            {composing ? '█' : ''}
+          </Text>
+          {counter ? <Text color={theme.muted}>{counter}</Text> : null}
         </Box>
       ) : null}
     </Box>

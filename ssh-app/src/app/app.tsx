@@ -1,6 +1,6 @@
 import { Box, Text, useApp, useInput, useWindowSize } from 'ink'
 import type { ReactElement } from 'react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { type ChatAppConfig, DEFAULT_CHAT_APP_CONFIG } from '../chat/config.ts'
 import { useChat } from '../chat/use-chat.ts'
 import { projects } from '../content.ts'
@@ -36,19 +36,32 @@ function Help(): ReactElement {
         keys
       </Text>
       <Text>
-        <Text color={theme.muted}>←/→ or 1-6 </Text>switch screens
+        <Text color={theme.muted}>←/→ or 1-6 </Text>
+        <Text color={theme.ink}>switch screens</Text>
       </Text>
       <Text>
-        <Text color={theme.muted}>↑/↓ or j/k </Text>move / scroll
+        <Text color={theme.muted}>↑/↓ or j/k </Text>
+        <Text color={theme.ink}>move / scroll</Text>
       </Text>
       <Text>
-        <Text color={theme.muted}>t </Text>theme
+        <Text color={theme.muted}>t </Text>
+        <Text color={theme.ink}>theme</Text>
       </Text>
       <Text>
-        <Text color={theme.muted}>? </Text>toggle help
+        <Text color={theme.muted}>enter / i </Text>
+        <Text color={theme.ink}>link or type in chat</Text>
       </Text>
       <Text>
-        <Text color={theme.muted}>q / Ctrl+C </Text>quit
+        <Text color={theme.muted}>esc / a </Text>
+        <Text color={theme.ink}>stop or relink chat</Text>
+      </Text>
+      <Text>
+        <Text color={theme.muted}>? </Text>
+        <Text color={theme.ink}>toggle help</Text>
+      </Text>
+      <Text>
+        <Text color={theme.muted}>q / Ctrl+C </Text>
+        <Text color={theme.ink}>quit</Text>
       </Text>
     </Box>
   )
@@ -84,6 +97,13 @@ function AppBody({ username, onQuit, chat = DEFAULT_CHAT_APP_CONFIG }: AppProps)
   const [aboutOffset, setAboutOffset] = useState(0)
   const [helpOpen, setHelpOpen] = useState(false)
   const [chatComposing, setChatComposing] = useState(false)
+  const chatReady = chatState.status === 'ready'
+
+  useEffect(() => {
+    if (!chatReady) {
+      setChatComposing(false)
+    }
+  }, [chatReady])
 
   const chatHint = (() => {
     if (screen !== 'chat') {
@@ -135,7 +155,7 @@ function AppBody({ username, onQuit, chat = DEFAULT_CHAT_APP_CONFIG }: AppProps)
       return
     }
 
-    if (screen === 'chat' && chatComposing) {
+    if (screen === 'chat' && chatComposing && chatReady) {
       return
     }
 
@@ -229,9 +249,10 @@ function AppBody({ username, onQuit, chat = DEFAULT_CHAT_APP_CONFIG }: AppProps)
     view = (
       <Chat
         chat={controller}
-        composing={chatComposing}
+        composing={chatComposing && chatReady}
         setComposing={setChatComposing}
         active={!helpOpen}
+        columns={columns}
       />
     )
   } else if (screen === 'more') {

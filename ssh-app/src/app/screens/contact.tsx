@@ -13,15 +13,15 @@ export function Contact(): ReactElement {
       <Text color={theme.muted}>Open to full-stack roles, product work, and collaborations.</Text>
 
       <Box marginTop={1} flexDirection="column">
-        <Text>
+        <Text color={theme.ink}>
           <Text color={theme.muted}>email </Text>
           {profile.email}
         </Text>
-        <Text>
+        <Text color={theme.ink}>
           <Text color={theme.muted}>location </Text>
           {profile.location}
         </Text>
-        <Text>
+        <Text color={theme.ink}>
           <Text color={theme.muted}>timezone </Text>
           {profile.timezone}
         </Text>

@@ -6,6 +6,7 @@ import { getPool } from '../chat/db'
 import { ApiError } from '../chat/errors'
 import {
   bindPairingForUser,
+  cleanupExpiredPairings,
   createPairing,
   generatePairingCode,
   generatePairingSecret,
@@ -13,7 +14,7 @@ import {
   pollPairing,
   SSH_PAIRING_TTL_MS,
 } from '../chat/ssh-pairings'
-import { signSshChatToken } from '../chat/ssh-token'
+import { signSshChatToken, sshTokenConfigured } from '../chat/ssh-token'
 import { parseBody } from '../chat/validation'
 import { requireAppUser } from '../http/app-user'
 
@@ -31,6 +32,12 @@ const pollSchema = z.object({
   code: codeSchema,
   secret: z.string().min(1).max(256),
 })
+
+function assertSshChatConfigured(): void {
+  if (!sshTokenConfigured()) {
+    throw new ApiError('INTERNAL', 'SSH chat is not configured', 503)
+  }
+}
 
 function authorizedStart(request: Request): boolean {
   const secret = process.env.SSH_PAIRING_SECRET?.trim()
@@ -62,11 +69,13 @@ function bindError(result: string): ApiError {
 
 export const sshPairRouter = new Hono()
   .post('/api/ssh/pair/start', async (context) => {
+    assertSshChatConfigured()
     if (!authorizedStart(context.req.raw)) {
       throw new ApiError('UNAUTHORIZED', 'Missing or invalid pairing start secret')
     }
 
     const pool = getPool()
+    await cleanupExpiredPairings(pool)
     const expiresAt = new Date(Date.now() + SSH_PAIRING_TTL_MS)
 
     for (let attempt = 0; attempt < 5; attempt += 1) {
@@ -88,6 +97,7 @@ export const sshPairRouter = new Hono()
     throw new ApiError('INTERNAL', 'Could not create a pairing')
   })
   .post('/api/ssh/pair', async (context) => {
+    assertSshChatConfigured()
     const { pool, app, input } = await requireAppUser(context, () =>
       parseBody(bindSchema, context.req.raw),
     )
@@ -98,6 +108,7 @@ export const sshPairRouter = new Hono()
     return context.json({ ok: true })
   })
   .post('/api/ssh/pair/poll', async (context) => {
+    assertSshChatConfigured()
     const input = await parseBody(pollSchema, context.req.raw)
     const result = await pollPairing(getPool(), input.code, input.secret)
 

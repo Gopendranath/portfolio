@@ -20,7 +20,7 @@ vi.mock('../client.ts', async (importOriginal) => {
   }
 })
 
-import { startPairing, waitForPairing } from '../auth.ts'
+import { PairingError, startPairing, waitForPairing } from '../auth.ts'
 import {
   ChatClientError,
   fetchLatestConversation,
@@ -136,6 +136,18 @@ describe('chat controller', () => {
     expect(controller.getState().notice).toMatch(/session expired/i)
   })
 
+  it('becomes unavailable when the pairing service is disabled', async () => {
+    vi.mocked(startPairing).mockRejectedValueOnce(
+      new PairingError('SSH chat is not configured', 'CHAT_UNAVAILABLE', 503),
+    )
+    const controller = createChatController(config)
+    controller.beginPairing()
+
+    await vi.waitFor(() => {
+      expect(controller.getState().status).toBe('unavailable')
+    })
+  })
+
   it('streams a reply and ignores a second send', async () => {
     let release: (() => void) | undefined
     vi.mocked(sendChat).mockImplementation(async (_options, _input, handlers, signal) => {
@@ -174,6 +186,35 @@ describe('chat controller', () => {
     })
     expect(controller.getState().messages[1]?.body).toBe('hello')
     expect(controller.getState().messages[1]?.status).toBe('complete')
+  })
+
+  it('uses a fresh client id for every send', async () => {
+    vi.mocked(sendChat).mockImplementation(async (_options, _input, handlers) => {
+      handlers.onDone?.({
+        assistantMessageId: 'assistant-1',
+        finishReason: 'stop',
+        truncated: false,
+        outputTokens: 1,
+      })
+    })
+    const controller = await readyController()
+
+    controller.setDraft('one')
+    controller.send()
+    await vi.waitFor(() => {
+      expect(controller.getState().streaming).toBe(false)
+    })
+    controller.setDraft('two')
+    controller.send()
+    await vi.waitFor(() => {
+      expect(controller.getState().streaming).toBe(false)
+    })
+
+    const ids = vi
+      .mocked(sendChat)
+      .mock.calls.map((call) => (call[1] as { clientId: string }).clientId)
+    expect(ids).toHaveLength(2)
+    expect(new Set(ids).size).toBe(2)
   })
 
   it('stops a stream and keeps the conversation usable', async () => {

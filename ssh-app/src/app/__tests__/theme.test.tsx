@@ -1,6 +1,7 @@
 import { Text, useInput } from 'ink'
 import { render } from 'ink-testing-library'
 import { describe, expect, it } from 'vitest'
+import { Home } from '../screens/home.tsx'
 import { THEME_IDS, themes } from '../theme.ts'
 import { ThemeProvider, useTheme } from '../theme-context.tsx'
 
@@ -48,5 +49,16 @@ describe('ThemeProvider', () => {
     for (const themeId of THEME_IDS) {
       expect(Object.keys(themes[themeId]).sort()).toEqual(keys)
     }
+  })
+
+  it('uses the paper ink foreground for body text', () => {
+    const app = render(
+      <ThemeProvider initialTheme="paper">
+        <Home />
+      </ThemeProvider>,
+    )
+    const frame = app.lastFrame() ?? ''
+
+    expect(frame).toContain('\u001b[38;2;28;26;22m')
   })
 })
