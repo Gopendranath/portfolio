@@ -17,6 +17,10 @@ export interface AppConfig {
   readonly hostKeyPath: string
   readonly hostKeyBase64: string | undefined
   readonly hostKeyPem: string | undefined
+  readonly chatApiUrl: string | undefined
+  readonly sshPairUrl: string
+  readonly sshPairingSecret: string | undefined
+  readonly chatMaxMessages: number
   readonly logLevel: LogLevel
 }
 
@@ -78,6 +82,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     hostKeyPath: readString(env, 'HOST_KEY_PATH', './host.key'),
     hostKeyBase64: readOptional(env, 'SSH_HOST_KEY_B64'),
     hostKeyPem: readOptional(env, 'SSH_HOST_KEY'),
+    chatApiUrl: readOptional(env, 'CHAT_API_URL')?.replace(/\/+$/, ''),
+    sshPairUrl: readString(env, 'SSH_PAIR_URL', 'https://gopendra.is-a.dev/ssh').replace(
+      /\/+$/,
+      '',
+    ),
+    sshPairingSecret: readOptional(env, 'SSH_PAIRING_SECRET'),
+    chatMaxMessages: readInt(env, 'CHAT_MAX_MESSAGES', 20),
     logLevel: readLogLevel(env),
   }
 }

@@ -16,7 +16,28 @@ describe('loadConfig', () => {
       rateLimitWindowMs: 60_000,
       healthPort: 8080,
       hostKeyPath: './host.key',
+      sshPairUrl: 'https://gopendra.is-a.dev/ssh',
+      chatMaxMessages: 20,
+      chatApiUrl: undefined,
     })
+  })
+
+  it('trims chat URLs and reads the pairing secret', () => {
+    const config = loadConfig({
+      CHAT_API_URL: 'http://localhost:8787/',
+      SSH_PAIR_URL: ' https://example.com/ssh ',
+      SSH_PAIRING_SECRET: 'pairing-secret',
+      CHAT_MAX_MESSAGES: '5',
+    })
+    expect(config.chatApiUrl).toBe('http://localhost:8787')
+    expect(config.sshPairUrl).toBe('https://example.com/ssh')
+    expect(config.sshPairingSecret).toBe('pairing-secret')
+    expect(config.chatMaxMessages).toBe(5)
+  })
+
+  it('rejects an invalid chat message cap', () => {
+    expect(() => loadConfig({ CHAT_MAX_MESSAGES: '0' })).toThrow(/CHAT_MAX_MESSAGES/)
+    expect(() => loadConfig({ CHAT_MAX_MESSAGES: 'abc' })).toThrow(/CHAT_MAX_MESSAGES/)
   })
 
   it('parses overrides', () => {
