@@ -15,6 +15,14 @@ export default defineConfig({
           value: process.env.OWNER_GITHUB_ID ?? '71755844',
           required: true,
         },
+        SSH_CHAT_JWT_SECRET: {
+          value: process.env.SSH_CHAT_JWT_SECRET,
+          required: false,
+        },
+        SSH_PAIRING_SECRET: {
+          value: process.env.SSH_PAIRING_SECRET,
+          required: false,
+        },
         CORS_ORIGINS: {
           value:
             process.env.CORS_ORIGINS ??

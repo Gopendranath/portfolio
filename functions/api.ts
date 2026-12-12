@@ -10,6 +10,7 @@ import { meRouter } from './routes/me'
 import { messageEditRouter } from './routes/message-edit'
 import { ownerChatRouter } from './routes/owner-chat'
 import { ownerInboxRouter } from './routes/owner-inbox'
+import { sshPairRouter } from './routes/ssh-pair'
 
 const app = new Hono()
 
@@ -33,6 +34,7 @@ app.route('/', assistantHistoryRouter)
 app.route('/', conversationMessagesRouter)
 app.route('/', messageEditRouter)
 app.route('/', ownerInboxRouter)
+app.route('/', sshPairRouter)
 
 app.onError((error, context) => {
   const apiError = toApiError(error)
