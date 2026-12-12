@@ -23,7 +23,7 @@ export function ThemeProvider({
   const cycleTheme = useCallback((direction: 1 | -1 = 1) => {
     setThemeId((current) => {
       const index = THEME_IDS.indexOf(current)
-      return THEME_IDS[(index + direction + THEME_IDS.length) % THEME_IDS.length] ?? 'terminal'
+      return THEME_IDS[(index + direction + THEME_IDS.length) % THEME_IDS.length] ?? 'default'
     })
   }, [])
 

@@ -23,21 +23,29 @@ describe('More screen', () => {
     const app = frame()
     const output = app.lastFrame() ?? ''
 
+    expect(output).toContain('Default')
     expect(output).toContain('Terminal')
     expect(output).toContain('Paper')
     expect(output).toContain('Amber')
     expect(output).toContain('Mono')
-    expect(output).toMatch(/▸\s*Terminal/)
+    expect(output).toMatch(/▸\s*Default/)
   })
 
-  it('changes the theme with the arrow keys', async () => {
+  it('changes the theme with the up and down arrows', async () => {
+    const app = frame()
+    app.stdin.write('\u001b[B')
+    await settle()
+    expect(plain(app.lastFrame())).toMatch(/▸\s*Terminal/)
+
+    app.stdin.write('\u001b[A')
+    await settle()
+    expect(plain(app.lastFrame())).toMatch(/▸\s*Default/)
+  })
+
+  it('leaves the left and right arrows for tab navigation', async () => {
     const app = frame()
     app.stdin.write('\u001b[C')
     await settle()
-    expect(plain(app.lastFrame())).toMatch(/▸\s*Paper/)
-
-    app.stdin.write('\u001b[D')
-    await settle()
-    expect(plain(app.lastFrame())).toMatch(/▸\s*Terminal/)
+    expect(plain(app.lastFrame())).toMatch(/▸\s*Default/)
   })
 })

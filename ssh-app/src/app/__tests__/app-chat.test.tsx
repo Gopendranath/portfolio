@@ -103,6 +103,7 @@ beforeEach(() => {
     streaming: false,
   }
   hook.beginPairing.mockReset()
+  hook.reload.mockReset()
   hook.setDraft.mockReset()
 })
 
@@ -135,15 +136,23 @@ describe('App chat routing', () => {
     expect(app.lastFrame()).toContain('[ chat ]')
   })
 
-  it('starts a new pairing with a', async () => {
+  it('treats typed letters as chat input instead of shortcuts', async () => {
     hook.state = { ...hook.state, status: 'ready', login: 'visitor' }
-    const app = render(<App username="tester" />)
+    const onQuit = vi.fn()
+    const app = render(<App username="tester" onQuit={onQuit} />)
+
     app.stdin.write('5')
     await settle()
-    app.stdin.write('a')
-    await settle()
+    for (const character of 'aqr') {
+      app.stdin.write(character)
+      await settle()
+    }
 
-    expect(hook.beginPairing).toHaveBeenCalled()
+    expect(hook.setDraft).toHaveBeenNthCalledWith(1, 'a')
+    expect(hook.beginPairing).not.toHaveBeenCalled()
+    expect(hook.reload).not.toHaveBeenCalled()
+    expect(onQuit).not.toHaveBeenCalled()
+    expect(app.lastFrame()).toContain('[ chat ]')
   })
 
   it('recovers when auth expires while composing', async () => {

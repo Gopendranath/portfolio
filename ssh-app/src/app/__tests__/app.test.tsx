@@ -57,7 +57,7 @@ describe('App', () => {
     expect(app.lastFrame()).toContain('Cloud & DevOps')
   })
 
-  it('opens More on 6 and cycles the theme with t', async () => {
+  it('opens More on 6 and cycles the theme with up/down and t', async () => {
     const app = render(<App username="tester" />)
 
     expect(app.lastFrame()).toContain('more')
@@ -65,11 +65,39 @@ describe('App', () => {
     app.stdin.write('6')
     await settle()
     expect(app.lastFrame()).toContain('Appearance')
+    expect(plain(app.lastFrame())).toMatch(/▸\s*Default/)
+
+    app.stdin.write('\u001b[B')
+    await settle()
     expect(plain(app.lastFrame())).toMatch(/▸\s*Terminal/)
+
+    app.stdin.write('\u001b[A')
+    await settle()
+    expect(plain(app.lastFrame())).toMatch(/▸\s*Default/)
 
     app.stdin.write('t')
     await settle()
-    expect(plain(app.lastFrame())).toMatch(/▸\s*Paper/)
+    expect(plain(app.lastFrame())).toMatch(/▸\s*Terminal/)
+  })
+
+  it('switches tabs from More with the left and right arrows', async () => {
+    const app = render(<App username="tester" />)
+
+    app.stdin.write('6')
+    await settle()
+    expect(app.lastFrame()).toContain('Appearance')
+
+    app.stdin.write('\u001b[D')
+    await settle()
+    expect(app.lastFrame()).toContain('[ chat ]')
+
+    app.stdin.write('\u001b[C')
+    await settle()
+    expect(app.lastFrame()).toContain('[ more ]')
+
+    app.stdin.write('\u001b[C')
+    await settle()
+    expect(app.lastFrame()).toContain('[ home ]')
   })
 
   it('lists the theme key in help', async () => {

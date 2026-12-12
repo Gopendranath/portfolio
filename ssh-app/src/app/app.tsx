@@ -1,4 +1,4 @@
-import { Box, Text, useApp, useInput, useWindowSize } from 'ink'
+import { Box, type Key, Text, useApp, useInput, useWindowSize } from 'ink'
 import type { ReactElement } from 'react'
 import { useEffect, useState } from 'react'
 import { type ChatAppConfig, DEFAULT_CHAT_APP_CONFIG } from '../chat/config.ts'
@@ -21,6 +21,35 @@ export interface AppProps {
 
 const SCREENS: readonly ScreenId[] = ['home', 'projects', 'about', 'contact', 'chat', 'more']
 const MAX_PASTE = 256
+
+function isDraftInput(input: string, key: Key): boolean {
+  if (
+    key.ctrl ||
+    key.meta ||
+    key.escape ||
+    key.return ||
+    key.tab ||
+    key.backspace ||
+    key.delete ||
+    key.upArrow ||
+    key.downArrow ||
+    key.leftArrow ||
+    key.rightArrow ||
+    key.pageUp ||
+    key.pageDown
+  ) {
+    return false
+  }
+
+  if (!input) {
+    return false
+  }
+
+  return Array.from(input).every((character) => {
+    const code = character.codePointAt(0) ?? 0
+    return code >= 32 && code !== 127
+  })
+}
 
 function Help(): ReactElement {
   const { theme } = useTheme()
@@ -48,19 +77,23 @@ function Help(): ReactElement {
         <Text color={theme.ink}>theme</Text>
       </Text>
       <Text>
-        <Text color={theme.muted}>enter / i </Text>
-        <Text color={theme.ink}>link or type in chat</Text>
+        <Text color={theme.muted}>type </Text>
+        <Text color={theme.ink}>write in chat</Text>
       </Text>
       <Text>
-        <Text color={theme.muted}>esc / a </Text>
-        <Text color={theme.ink}>stop or relink chat</Text>
+        <Text color={theme.muted}>enter / i </Text>
+        <Text color={theme.ink}>link or focus chat</Text>
+      </Text>
+      <Text>
+        <Text color={theme.muted}>esc </Text>
+        <Text color={theme.ink}>stop or leave input</Text>
       </Text>
       <Text>
         <Text color={theme.muted}>? </Text>
         <Text color={theme.ink}>toggle help</Text>
       </Text>
       <Text>
-        <Text color={theme.muted}>q / Ctrl+C </Text>
+        <Text color={theme.muted}>Ctrl+C </Text>
         <Text color={theme.ink}>quit</Text>
       </Text>
     </Box>
@@ -124,7 +157,7 @@ function AppBody({ username, onQuit, chat = DEFAULT_CHAT_APP_CONFIG }: AppProps)
     if (chatState.status === 'ready') {
       return chatComposing
         ? 'enter send · esc stop/back · ↑↓ scroll'
-        : 'enter or i type · ↑↓ scroll · a link again'
+        : 'type to write · ↑↓ scroll · ctrl+c quit'
     }
     return undefined
   })()
@@ -155,7 +188,20 @@ function AppBody({ username, onQuit, chat = DEFAULT_CHAT_APP_CONFIG }: AppProps)
       return
     }
 
+    if (helpOpen) {
+      if (input === '?') {
+        setHelpOpen(false)
+      }
+      return
+    }
+
     if (screen === 'chat' && chatComposing && chatReady) {
+      return
+    }
+
+    if (screen === 'chat' && chatReady && isDraftInput(input, key)) {
+      setChatComposing(true)
+      controller.setDraft(input)
       return
     }
 
@@ -166,11 +212,7 @@ function AppBody({ username, onQuit, chat = DEFAULT_CHAT_APP_CONFIG }: AppProps)
 
     if (input === '?') {
       setChatComposing(false)
-      setHelpOpen((open) => !open)
-      return
-    }
-
-    if (helpOpen) {
+      setHelpOpen(true)
       return
     }
 
@@ -179,11 +221,11 @@ function AppBody({ username, onQuit, chat = DEFAULT_CHAT_APP_CONFIG }: AppProps)
       return
     }
 
-    if (screen !== 'more' && (key.leftArrow || input === 'h')) {
+    if (key.leftArrow || input === 'h') {
       moveScreen(-1)
       return
     }
-    if (screen !== 'more' && (key.rightArrow || input === 'l')) {
+    if (key.rightArrow || input === 'l') {
       moveScreen(1)
       return
     }

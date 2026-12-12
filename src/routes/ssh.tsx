@@ -165,7 +165,7 @@ export function SshPairPage() {
 
         {status === 'ready' || status === 'submitting' ? (
           <form onSubmit={submit} className="space-y-5">
-            <label htmlFor="ssh-pair-code" className="block space-y-2">
+            <label htmlFor="ssh-pair-code" className="flex flex-col gap-2">
               <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted">
                 Pairing code
               </span>

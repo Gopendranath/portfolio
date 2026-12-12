@@ -65,7 +65,7 @@ export function Shell(props: ShellProps): ReactElement {
         marginTop={1}
         borderStyle="single"
         borderColor={theme.line}
-        paddingX={1}
+        paddingX={2}
         overflow="hidden"
       >
         {props.children}

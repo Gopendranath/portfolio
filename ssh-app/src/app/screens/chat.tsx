@@ -143,7 +143,7 @@ export function Chat({ chat, composing, setComposing, active, columns }: ChatPro
   maxOffsetRef.current = maxOffset
 
   const counter = state.draft.length >= 1800 ? ` ${state.draft.length}/${MAX_MESSAGE_LENGTH}` : ''
-  const tailWidth = Math.max(8, columns - 6 - 2 - 1 - counter.length)
+  const tailWidth = Math.max(8, columns - 11 - counter.length)
   const draftTail =
     state.draft.length > tailWidth
       ? Array.from(state.draft).slice(-tailWidth).join('')

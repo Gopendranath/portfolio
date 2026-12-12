@@ -7,15 +7,15 @@ export function More(): ReactElement {
   const { theme, themeId, cycleTheme } = useTheme()
 
   useInput((input, key) => {
-    if (key.leftArrow || input === 'h') {
+    if (key.upArrow || input === 'k') {
       cycleTheme(-1)
-    } else if (key.rightArrow || input === 'l') {
+    } else if (key.downArrow || input === 'j') {
       cycleTheme(1)
     }
   })
 
   return (
-    <Box flexDirection="column" flexShrink={0}>
+    <Box flexDirection="column" flexShrink={0} paddingY={1}>
       <Text bold color={theme.accent}>
         More
       </Text>
@@ -40,7 +40,7 @@ export function More(): ReactElement {
       </Box>
 
       <Box marginTop={1}>
-        <Text color={theme.muted}>←/→ change theme · t cycle · 1-6 tabs</Text>
+        <Text color={theme.muted}>↑/↓ change theme · t cycle · ←/→ tabs</Text>
       </Box>
     </Box>
   )

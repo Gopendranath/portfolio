@@ -16,19 +16,22 @@ function Probe() {
   })
   return (
     <Text>
-      {themeId}:{theme.ink}
+      {themeId}:{theme.ink ?? 'inherit'}
     </Text>
   )
 }
 
 describe('ThemeProvider', () => {
-  it('defaults to the terminal palette and cycles through every palette', async () => {
+  it('starts with the terminal default palette and cycles through every palette', async () => {
     const app = render(
       <ThemeProvider>
         <Probe />
       </ThemeProvider>,
     )
 
+    expect(app.lastFrame()).toContain('default:inherit')
+    app.stdin.write('c')
+    await settle()
     expect(app.lastFrame()).toContain('terminal:#f2f4f3')
     app.stdin.write('c')
     await settle()
@@ -41,7 +44,15 @@ describe('ThemeProvider', () => {
     expect(app.lastFrame()).toContain('mono:#e8e8e8')
     app.stdin.write('c')
     await settle()
-    expect(app.lastFrame()).toContain('terminal:')
+    expect(app.lastFrame()).toContain('default:inherit')
+  })
+
+  it('inherits the terminal foreground and background in the default theme', () => {
+    expect(themes.default.canvas).toBeUndefined()
+    expect(themes.default.surface).toBeUndefined()
+    expect(themes.default.elevated).toBeUndefined()
+    expect(themes.default.ink).toBeUndefined()
+    expect(themes.default.accentInk).toBeUndefined()
   })
 
   it('defines every color key in every palette', () => {

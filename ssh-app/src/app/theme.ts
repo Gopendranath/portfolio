@@ -1,19 +1,29 @@
-export const THEME_IDS = ['terminal', 'paper', 'amber', 'mono'] as const
+export const THEME_IDS = ['default', 'terminal', 'paper', 'amber', 'mono'] as const
 
 export type ThemeId = (typeof THEME_IDS)[number]
 
 export interface Theme {
-  readonly canvas: string
-  readonly surface: string
-  readonly elevated: string
-  readonly ink: string
-  readonly muted: string
-  readonly line: string
-  readonly accent: string
-  readonly accentInk: string
+  readonly canvas: string | undefined
+  readonly surface: string | undefined
+  readonly elevated: string | undefined
+  readonly ink: string | undefined
+  readonly muted: string | undefined
+  readonly line: string | undefined
+  readonly accent: string | undefined
+  readonly accentInk: string | undefined
 }
 
 export const themes: Record<ThemeId, Theme> = {
+  default: {
+    canvas: undefined,
+    surface: undefined,
+    elevated: undefined,
+    ink: undefined,
+    muted: 'gray',
+    line: 'gray',
+    accent: 'green',
+    accentInk: undefined,
+  },
   terminal: {
     canvas: '#08090a',
     surface: '#0e1012',
@@ -62,9 +72,14 @@ export const themeList: ReadonlyArray<{
   readonly description: string
 }> = [
   {
+    id: 'default',
+    label: 'Default',
+    description: "Inherits your terminal's own colors and background.",
+  },
+  {
     id: 'terminal',
     label: 'Terminal',
-    description: 'The default dark palette with the green accent.',
+    description: 'The dark palette with the green accent.',
   },
   {
     id: 'paper',
@@ -83,7 +98,7 @@ export const themeList: ReadonlyArray<{
   },
 ]
 
-export const DEFAULT_THEME_ID: ThemeId = 'terminal'
+export const DEFAULT_THEME_ID: ThemeId = 'default'
 
 export const glyphs = {
   bullet: '•',
