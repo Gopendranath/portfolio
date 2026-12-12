@@ -27,13 +27,16 @@ const TABS: ReadonlyArray<{ id: ScreenId; label: string }> = [
 export function Shell(props: ShellProps): ReactElement {
   const { theme } = useTheme()
   const width = Math.max(props.columns, MIN_COLUMNS)
+  // Keep the extra vertical breathing room only when the terminal can spare it.
+  const paddingY = props.rows >= MIN_ROWS + 2 ? 1 : 0
 
   return (
     <Box
       flexDirection="column"
       width={width}
       height={props.rows}
-      paddingX={1}
+      paddingX={2}
+      paddingY={paddingY}
       backgroundColor={theme.canvas}
     >
       <Box justifyContent="space-between">

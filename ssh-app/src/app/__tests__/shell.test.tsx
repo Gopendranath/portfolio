@@ -59,6 +59,9 @@ describe('Shell', () => {
     const blank = (padded[0] ?? '').trimStart()
     const content = (padded[1] ?? '').trimStart()
 
+    expect(lines[0]?.trim()).toBe('')
+    expect(lines.at(-1)?.trim()).toBe('')
+    expect(lines[top]?.startsWith('  ┌')).toBe(true)
     expect(blank.startsWith('│  ')).toBe(true)
     expect(blank.endsWith('  │')).toBe(true)
     expect(blank.slice(3, -3).trim()).toBe('')
