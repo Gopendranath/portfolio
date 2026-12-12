@@ -48,18 +48,27 @@ const tailSections: VirtualSection[] = [
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-medium text-ink">Terminal access to chat</h2>
             <span className="inline-flex items-center gap-2 border border-line px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
-              <span className="size-1.5 bg-muted" aria-hidden="true" />
-              Not available
+              <span className="size-1.5 bg-accent" aria-hidden="true" />
+              GitHub pairing
             </span>
           </div>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted">
-            The chat backend is live on Neon Functions at `/chat`. SSH access is not implemented
-            yet; when it exists, sessions will use the same GitHub identity as the web chat.
+            Start the chat from the SSH portfolio at{' '}
+            <span className="font-mono text-ink">ssh.gopendra.is-a.dev</span> (deployed separately
+            from this site). The terminal prints an eight-character code. Open the pairing page,
+            sign in with GitHub, and enter that code.
           </p>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
-            There is no public SSH endpoint today. The host and exact command will be published here
-            once it is available; this page will not invent one.
+            Pairing links the terminal to the same GitHub identity and conversation history as the
+            web chat. Codes expire after ten minutes.
           </p>
+          <Link
+            to="/ssh"
+            className="group mt-5 inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted transition-colors hover:text-accent"
+          >
+            Link a terminal
+            <ArrowRightIcon className="size-3.5 transition-transform duration-150 ease-out group-hover:translate-x-1" />
+          </Link>
         </div>
       </PageSection>
     ),

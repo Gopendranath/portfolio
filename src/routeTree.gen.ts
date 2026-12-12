@@ -15,6 +15,7 @@ import { Route as ChatRouteImport } from './routes/chat'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as MoreRouteImport } from './routes/more'
 import { Route as ProjectsRouteImport } from './routes/projects'
+import { Route as SshRouteImport } from './routes/ssh'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +47,11 @@ const ProjectsRoute = ProjectsRouteImport.update({
   path: '/projects',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SshRoute = SshRouteImport.update({
+  id: '/ssh',
+  path: '/ssh',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +60,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/more': typeof MoreRoute
   '/projects': typeof ProjectsRoute
+  '/ssh': typeof SshRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -62,6 +69,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/more': typeof MoreRoute
   '/projects': typeof ProjectsRoute
+  '/ssh': typeof SshRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -71,13 +79,23 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/more': typeof MoreRoute
   '/projects': typeof ProjectsRoute
+  '/ssh': typeof SshRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about' | '/chat' | '/contact' | '/more' | '/projects'
+  fullPaths:
+    '/' | '/about' | '/chat' | '/contact' | '/more' | '/projects' | '/ssh'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/chat' | '/contact' | '/more' | '/projects'
-  id: '__root__' | '/' | '/about' | '/chat' | '/contact' | '/more' | '/projects'
+  to: '/' | '/about' | '/chat' | '/contact' | '/more' | '/projects' | '/ssh'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/chat'
+    | '/contact'
+    | '/more'
+    | '/projects'
+    | '/ssh'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -87,6 +105,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   MoreRoute: typeof MoreRoute
   ProjectsRoute: typeof ProjectsRoute
+  SshRoute: typeof SshRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -133,6 +152,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ssh': {
+      id: '/ssh'
+      path: '/ssh'
+      fullPath: '/ssh'
+      preLoaderRoute: typeof SshRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -143,6 +169,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   MoreRoute: MoreRoute,
   ProjectsRoute: ProjectsRoute,
+  SshRoute: SshRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
