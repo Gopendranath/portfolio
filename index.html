@@ -2,6 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!--
+      Agent-readable resources, generated at build time from src/data:
+      /llms.txt          concise summary and links for LLM agents
+      /llms-full.txt     complete profile, projects, stack, and contact content
+      /agent-data.json   structured JSON for programmatic agents
+      /agent-catalog.json and /.well-known/ard.json   discovery metadata
+      A plain HTTP fetch is enough; JavaScript is not required.
+    -->
     <meta
       http-equiv="origin-trial"
       content="ApqCHhYqrJqZdk5wCUzUPOGCWalR3HWkUhZjQkAHeJCxpyppqeBgNq8HEXdOvvj/lZC7dxb17V5zM+G3pn3CpQAAAABReyJvcmlnaW4iOiJodHRwczovL2dvcGVuZHJhLmlzLWEuZGV2OjQ0MyIsImZlYXR1cmUiOiJXZWJNQ1AiLCJleHBpcnkiOjE4MDYzNjQ4MDB9"
@@ -10,6 +18,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#08090a" />
     <link rel="describedby" type="text/plain" href="/llms.txt" />
+    <link rel="alternate" type="text/markdown" href="/llms-full.txt" />
+    <link rel="alternate" type="application/json" href="/agent-data.json" />
     <link rel="ard" type="application/json" href="/.well-known/ard.json" />
     <link
       rel="ai-catalog"

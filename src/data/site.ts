@@ -32,7 +32,7 @@ export const siteFeatures = [
   },
   {
     title: 'Agent-readable summary',
-    body: 'A plain-text llms.txt file mirrors the site content for agents that cannot execute JavaScript.',
+    body: 'Generated llms.txt, llms-full.txt, agent-data.json, and schema.org JSON-LD describe the site for agents that cannot execute JavaScript.',
   },
 ] as const
 

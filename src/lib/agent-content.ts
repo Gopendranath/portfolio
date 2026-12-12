@@ -237,7 +237,11 @@ export function renderLlmsTxt(input: AgentContentInput): string {
     ...profile.socials.map(
       (social) =>
         `- [${social.label}](${social.href}) : ${
-          social.id === 'email' ? 'Preferred contact channel' : 'Profile'
+          social.id === 'email'
+            ? 'Preferred contact channel'
+            : social.id === 'coffee'
+              ? 'Support link'
+              : 'Profile'
         }`,
     ),
     '',
