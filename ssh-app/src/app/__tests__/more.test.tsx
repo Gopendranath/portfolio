@@ -1,6 +1,7 @@
 import { render } from 'ink-testing-library'
 import { describe, expect, it } from 'vitest'
 import { More } from '../screens/more.tsx'
+import { Shell } from '../shell.tsx'
 import { ThemeProvider } from '../theme-context.tsx'
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 20))
@@ -47,5 +48,19 @@ describe('More screen', () => {
     app.stdin.write('\u001b[C')
     await settle()
     expect(plain(app.lastFrame())).toMatch(/▸\s*Default/)
+  })
+
+  it('fits every theme at the minimum terminal size', () => {
+    const app = render(
+      <ThemeProvider>
+        <Shell active="more" username="tester" columns={70} rows={20} helpOpen={false}>
+          <More />
+        </Shell>
+      </ThemeProvider>,
+    )
+    const output = plain(app.lastFrame())
+
+    expect(output).toContain('Mono')
+    expect(output).toContain('change theme')
   })
 })

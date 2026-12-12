@@ -74,27 +74,27 @@ export const themeList: ReadonlyArray<{
   {
     id: 'default',
     label: 'Default',
-    description: "Inherits your terminal's own colors and background.",
+    description: "Your terminal's own colors.",
   },
   {
     id: 'terminal',
     label: 'Terminal',
-    description: 'The dark palette with the green accent.',
+    description: 'Dark palette, green accent.',
   },
   {
     id: 'paper',
     label: 'Paper',
-    description: 'Warm light canvas with ink text and a deep green accent.',
+    description: 'Warm light canvas, ink text.',
   },
   {
     id: 'amber',
     label: 'Amber',
-    description: 'Night-terminal warmth with an amber accent.',
+    description: 'Warm dark terminal, amber accent.',
   },
   {
     id: 'mono',
     label: 'Mono',
-    description: 'Neutral gray palette with no color accent.',
+    description: 'Neutral gray, no color accent.',
   },
 ]
 

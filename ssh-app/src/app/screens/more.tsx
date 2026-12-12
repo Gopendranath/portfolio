@@ -15,7 +15,7 @@ export function More(): ReactElement {
   })
 
   return (
-    <Box flexDirection="column" flexShrink={0} paddingY={1}>
+    <Box flexDirection="column" flexShrink={0}>
       <Text bold color={theme.accent}>
         More
       </Text>
