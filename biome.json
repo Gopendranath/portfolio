@@ -10,6 +10,9 @@
       "src/**/*.ts",
       "src/**/*.tsx",
       "src/**/*.css",
+      "ssh-app/**/*.ts",
+      "ssh-app/**/*.tsx",
+      "ssh-app/**/*.json",
       "functions/**/*.ts",
       "scripts/**/*.mjs",
       "*.ts",
@@ -88,6 +91,16 @@
     },
     {
       "includes": ["functions/**/*.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["ssh-app/**"],
       "linter": {
         "rules": {
           "style": {

@@ -9,6 +9,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:ssh": "pnpm --filter @portfolio/ssh-app dev",
     "build": "tsc -b && vite build",
     "lint": "biome lint .",
     "check": "biome check .",
@@ -16,7 +17,9 @@
     "test": "vitest run",
     "test:unit": "vitest run --exclude functions/__tests__/ai.test.ts --exclude functions/__tests__/conversations.test.ts --exclude functions/__tests__/history.test.ts --exclude functions/__tests__/inbox.test.ts --exclude functions/__tests__/rate-limit.test.ts",
     "typecheck": "tsc -b",
+    "typecheck:ssh": "pnpm --filter @portfolio/ssh-app typecheck",
     "test:watch": "vitest",
+    "test:ssh": "pnpm --filter @portfolio/ssh-app test",
     "preview": "vite preview",
     "db:migrate": "node --env-file=.env.local scripts/migrate.mjs",
     "deploy:functions": "node scripts/neon-deploy.mjs"

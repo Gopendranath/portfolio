@@ -1,5 +1,6 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose'
 import { ApiError } from './errors'
+import { verifySshChatToken } from './ssh-token'
 
 let jwks: ReturnType<typeof createRemoteJWKSet> | undefined
 
@@ -56,6 +57,10 @@ export async function requireAuth(request: Request): Promise<AuthUser> {
 
     return { authUserId: payload.sub, token }
   } catch (error) {
+    const ssh = await verifySshChatToken(token)
+    if (ssh) {
+      return { authUserId: ssh.authUserId, token }
+    }
     if (error instanceof ApiError) {
       throw error
     }

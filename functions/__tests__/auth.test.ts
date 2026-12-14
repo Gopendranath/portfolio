@@ -15,6 +15,7 @@ describe('requireAuth', () => {
   beforeEach(() => {
     vi.stubEnv('NEON_AUTH_BASE_URL', 'https://auth.example.com/neondb/auth')
     vi.stubEnv('NEON_AUTH_JWKS_URL', 'https://auth.example.com/neondb/auth/.well-known/jwks.json')
+    vi.stubEnv('SSH_CHAT_JWT_SECRET', '')
     mockedVerify.mockReset()
   })
 

@@ -10,6 +10,7 @@ export type ApiErrorCode =
   | 'DUPLICATE'
   | 'CONFLICT'
   | 'NOT_FOUND'
+  | 'EXPIRED'
   | 'UPSTREAM_ERROR'
   | 'INTERNAL'
 
@@ -22,6 +23,7 @@ const STATUS_BY_CODE: Record<ApiErrorCode, number> = {
   DUPLICATE: 409,
   CONFLICT: 409,
   NOT_FOUND: 404,
+  EXPIRED: 410,
   UPSTREAM_ERROR: 502,
   INTERNAL: 500,
 }
