@@ -94,7 +94,7 @@ pnpm --silent --filter @portfolio/ssh-app key:generate
 Store the output as a Fly secret:
 
 ```bash
-fly secrets set SSH_HOST_KEY_B64="$(pnpm --silent --filter @portfolio/ssh-app key:generate)" -a portfolio-ssh
+fly secrets set SSH_HOST_KEY_B64="$(pnpm --silent --filter @portfolio/ssh-app key:generate)" -a gopendra-ssh
 ```
 
 The startup log prints the fingerprint. Verify it against the client prompt:
@@ -123,17 +123,25 @@ if no secret is provided, so pass `SSH_HOST_KEY_B64` for anything persistent.
 
 ## Fly.io deployment
 
-These steps are owner-run; the repository is deploy-ready but not deployed from
-this environment.
+The app runs at `ssh.gopendra.is-a.dev` in the `gopendra-ssh` app. Deploys are
+automatic: `.github/workflows/deploy-ssh.yml` deploys every push to `main` that
+touches the SSH app or the source files copied into its image. Store an
+app-scoped token as the `FLY_API_TOKEN` repository secret:
+
+```bash
+fly tokens create deploy -a gopendra-ssh
+```
+
+First-time setup:
 
 ```bash
 fly auth login
-fly apps create portfolio-ssh
-fly ips allocate-v4 -a portfolio-ssh
-fly secrets set SSH_HOST_KEY_B64="$(pnpm --silent --filter @portfolio/ssh-app key:generate)" -a portfolio-ssh
-fly secrets set CHAT_API_URL="<functions-base-url>" SSH_PAIRING_SECRET="<pairing-secret>" -a portfolio-ssh
-fly deploy --config ssh-app/fly.toml
-fly status -a portfolio-ssh
+fly apps create gopendra-ssh
+fly ips allocate-v4 -a gopendra-ssh
+fly secrets set SSH_HOST_KEY_B64="$(pnpm --silent --filter @portfolio/ssh-app key:generate)" -a gopendra-ssh
+fly secrets set CHAT_API_URL="<functions-base-url>" SSH_PAIRING_SECRET="<pairing-secret>" -a gopendra-ssh
+fly deploy . --config ssh-app/fly.toml --yes --ha=false
+fly status -a gopendra-ssh
 ```
 
 Set `SSH_CHAT_JWT_SECRET` and the same `SSH_PAIRING_SECRET` in the Neon
@@ -154,7 +162,7 @@ Then verify:
 
 ```bash
 ssh -o StrictHostKeyChecking=accept-new ssh.gopendra.is-a.dev
-fly logs -a portfolio-ssh
+fly logs -a gopendra-ssh
 ```
 
 The HTTP health check is private to Fly; use `fly logs` and `fly status` for
