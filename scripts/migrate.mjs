@@ -39,6 +39,10 @@ try {
     await client.query('begin')
     try {
       await client.query(sql)
+      await client.query(
+        'insert into schema_migrations (name) values ($1) on conflict (name) do nothing',
+        [file],
+      )
       await client.query('commit')
       console.log(`applied ${file}`)
     } catch (error) {
