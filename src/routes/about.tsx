@@ -37,9 +37,7 @@ const aboutSections: VirtualSection[] = [
         <div className="mt-8 grid gap-8 sm:grid-cols-2">
           {profile.stack.map((group) => (
             <div key={group.title}>
-              <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-accent">
-                {group.title}
-              </h2>
+              <h2 className="font-mono text-[11px] tracking-[0.02em] text-ink">{group.title}</h2>
               <StackList items={group.items} className="mt-4" />
             </div>
           ))}
@@ -55,7 +53,7 @@ const aboutSections: VirtualSection[] = [
         <div className="mt-8 grid gap-8 md:grid-cols-3">
           {principles.map((principle, index) => (
             <div key={principle.title} className="cursor-target border-l border-line pl-5">
-              <span className="font-mono text-[9px] tracking-[0.18em] text-muted">
+              <span className="font-mono text-[11px] tracking-[0.02em] text-muted">
                 {String(index + 1).padStart(2, '0')}
               </span>
               <h2 className="mt-4 text-lg font-medium text-ink">{principle.title}</h2>
@@ -73,7 +71,7 @@ const aboutSections: VirtualSection[] = [
       <div className="mt-20">
         <ExternalLink
           href={profile.resumeUrl}
-          className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted transition-colors hover:text-accent"
+          className="font-mono text-[11px] tracking-[0.02em] text-muted transition-colors hover:text-accent"
         >
           View resume
         </ExternalLink>
@@ -86,8 +84,8 @@ function AboutPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="03 / About"
-        title="Build with intent."
+        eyebrow="03"
+        title="Interface, API, infrastructure"
         description="I care about the whole path: the interface someone touches, the API behind it, and the infrastructure that keeps it running."
       />
 
@@ -98,7 +96,7 @@ function AboutPage() {
             <p className="text-2xl font-medium tracking-[-0.03em] text-ink" translate="no">
               {profile.name}
             </p>
-            <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
+            <p className="mt-1 font-mono text-[11px] tracking-[0.02em] text-muted">
               {profile.role}
             </p>
           </div>
@@ -107,7 +105,7 @@ function AboutPage() {
               href={profile.locationUrl}
               target="_blank"
               rel="noreferrer noopener"
-              className="cursor-target flex w-fit items-center gap-2 font-mono text-[9px] uppercase leading-relaxed tracking-[0.14em] text-muted transition-colors hover:text-accent"
+              className="cursor-target flex w-fit items-center gap-2 font-mono text-[11px] leading-relaxed tracking-[0.02em] text-muted transition-colors hover:text-accent"
             >
               <MapPinIcon className="size-3.5 shrink-0" />
               {profile.location}

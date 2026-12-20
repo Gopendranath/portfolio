@@ -31,7 +31,7 @@ export function AssistantHistoryRow({
         <span className="block truncate text-sm font-medium text-ink">{conversation.title}</span>
         <time
           dateTime={conversation.lastMessageAt}
-          className="mt-1 block font-mono text-[9px] uppercase tracking-[0.14em] text-muted"
+          className="mt-1 block font-mono text-[11px] tracking-[0.02em] text-muted"
         >
           {formatActivity(conversation.lastMessageAt)}
         </time>

@@ -1,14 +1,15 @@
-import { Box, type DOMElement, Text, useBoxMetrics } from 'ink'
-import { type ReactElement, useEffect, useRef } from 'react'
+import { Box, type DOMElement, Text, useBoxMetrics, useInput } from 'ink'
+import { type Dispatch, type ReactElement, type SetStateAction, useRef } from 'react'
 import { principles, profile } from '../../content.ts'
 import { useTheme } from '../theme-context.tsx'
 
 export interface AboutProps {
   readonly offset: number
-  readonly onOffsetChange?: (offset: number) => void
+  readonly onOffsetChange?: Dispatch<SetStateAction<number>>
+  readonly active: boolean
 }
 
-export function About({ offset, onOffsetChange }: AboutProps): ReactElement {
+export function About({ offset, onOffsetChange, active }: AboutProps): ReactElement {
   const { theme } = useTheme()
   const viewportRef = useRef<DOMElement>(null)
   const contentRef = useRef<DOMElement>(null)
@@ -18,11 +19,16 @@ export function About({ offset, onOffsetChange }: AboutProps): ReactElement {
   const maxOffset = measured ? Math.max(0, content.height - viewport.clientHeight) : 0
   const visibleOffset = measured ? Math.min(Math.max(offset, 0), maxOffset) : Math.max(offset, 0)
 
-  useEffect(() => {
-    if (measured && offset > maxOffset) {
-      onOffsetChange?.(maxOffset)
-    }
-  }, [measured, maxOffset, offset, onOffsetChange])
+  useInput(
+    (input, key) => {
+      if (key.upArrow || input === 'k') {
+        onOffsetChange?.((current) => Math.max(0, Math.min(maxOffset, current - 1)))
+      } else if (key.downArrow || input === 'j') {
+        onOffsetChange?.((current) => Math.min(maxOffset, current + 1))
+      }
+    },
+    { isActive: active },
+  )
 
   return (
     <Box

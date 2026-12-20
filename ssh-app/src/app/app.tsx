@@ -1,6 +1,6 @@
 import { Box, type Key, Text, useApp, useInput, useWindowSize } from 'ink'
 import type { ReactElement } from 'react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { type ChatAppConfig, DEFAULT_CHAT_APP_CONFIG } from '../chat/config.ts'
 import { useChat } from '../chat/use-chat.ts'
 import { projects } from '../content.ts'
@@ -131,12 +131,7 @@ function AppBody({ username, onQuit, chat = DEFAULT_CHAT_APP_CONFIG }: AppProps)
   const [helpOpen, setHelpOpen] = useState(false)
   const [chatComposing, setChatComposing] = useState(false)
   const chatReady = chatState.status === 'ready'
-
-  useEffect(() => {
-    if (!chatReady) {
-      setChatComposing(false)
-    }
-  }, [chatReady])
+  const composing = chatComposing && chatReady
 
   const chatHint = (() => {
     if (screen !== 'chat') {
@@ -155,7 +150,7 @@ function AppBody({ username, onQuit, chat = DEFAULT_CHAT_APP_CONFIG }: AppProps)
       return 'r retry · a link another account'
     }
     if (chatState.status === 'ready') {
-      return chatComposing
+      return composing
         ? 'enter send · esc stop/back · ↑↓ scroll'
         : 'type to write · tab who · pgup history · ctrl+n new'
     }
@@ -195,7 +190,7 @@ function AppBody({ username, onQuit, chat = DEFAULT_CHAT_APP_CONFIG }: AppProps)
       return
     }
 
-    if (screen === 'chat' && chatComposing && chatReady) {
+    if (screen === 'chat' && composing) {
       return
     }
 
@@ -212,7 +207,7 @@ function AppBody({ username, onQuit, chat = DEFAULT_CHAT_APP_CONFIG }: AppProps)
       return
     }
 
-    if (screen === 'chat' && chatReady && !chatComposing) {
+    if (screen === 'chat' && chatReady && !composing) {
       if (key.tab) {
         controller.switchTarget()
         return
@@ -227,7 +222,7 @@ function AppBody({ username, onQuit, chat = DEFAULT_CHAT_APP_CONFIG }: AppProps)
       }
     }
 
-    if (screen === 'chat' && chatReady && isDraftInput(input, key)) {
+    if (screen === 'chat' && chatReady && !composing && isDraftInput(input, key)) {
       setChatComposing(true)
       controller.setDraft(input)
       return
@@ -292,14 +287,6 @@ function AppBody({ username, onQuit, chat = DEFAULT_CHAT_APP_CONFIG }: AppProps)
       }
       return
     }
-
-    if (screen === 'about') {
-      if (key.upArrow || input === 'k') {
-        setAboutOffset((offset) => Math.max(0, offset - 1))
-      } else if (key.downArrow || input === 'j') {
-        setAboutOffset((offset) => offset + 1)
-      }
-    }
   })
 
   if (columns < MIN_COLUMNS || rows < MIN_ROWS) {
@@ -312,14 +299,14 @@ function AppBody({ username, onQuit, chat = DEFAULT_CHAT_APP_CONFIG }: AppProps)
   } else if (screen === 'projects') {
     view = <Projects index={projectIndex} />
   } else if (screen === 'about') {
-    view = <About offset={aboutOffset} onOffsetChange={setAboutOffset} />
+    view = <About offset={aboutOffset} onOffsetChange={setAboutOffset} active />
   } else if (screen === 'contact') {
     view = <Contact />
   } else if (screen === 'chat') {
     view = (
       <Chat
         chat={controller}
-        composing={chatComposing && chatReady}
+        composing={composing}
         setComposing={setChatComposing}
         active={!helpOpen}
         columns={columns}

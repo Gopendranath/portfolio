@@ -14,7 +14,7 @@ export function ChatAvatar({ profile, label, size = 'md' }: ChatAvatarProps) {
     return (
       <span
         aria-hidden="true"
-        className={`avatar-frame relative flex shrink-0 items-center justify-center overflow-hidden border border-line bg-canvas font-mono text-[9px] uppercase tracking-[0.12em] text-accent ${dimensions}`}
+        className={`relative flex shrink-0 items-center justify-center overflow-hidden border border-line bg-canvas font-mono text-[11px] tracking-[0.02em] text-accent ${dimensions}`}
       >
         {label.replace(/[^a-z0-9]/gi, '').slice(0, 2) || 'GH'}
       </span>
@@ -23,9 +23,7 @@ export function ChatAvatar({ profile, label, size = 'md' }: ChatAvatarProps) {
 
   if (profile.id === 'owner') {
     return (
-      <span
-        className={`avatar-frame relative block shrink-0 overflow-hidden border border-line ${dimensions}`}
-      >
+      <span className={`relative block shrink-0 overflow-hidden border border-line ${dimensions}`}>
         <Avatar alt="" className="size-full" sizes={size === 'sm' ? '32px' : '40px'} />
       </span>
     )
@@ -34,7 +32,7 @@ export function ChatAvatar({ profile, label, size = 'md' }: ChatAvatarProps) {
   return (
     <span
       aria-hidden="true"
-      className={`avatar-frame relative flex shrink-0 items-center justify-center overflow-hidden border border-line bg-canvas font-mono text-[10px] tracking-[0.12em] text-accent ${dimensions}`}
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden border border-line bg-canvas font-mono text-[11px] tracking-[0.02em] text-accent ${dimensions}`}
     >
       AI
     </span>

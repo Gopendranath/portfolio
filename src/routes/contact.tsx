@@ -20,8 +20,8 @@ function ContactPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="04 / Contact"
-        title="Let’s build something."
+        eyebrow="04"
+        title="Start a conversation"
         description="I'm open to full-stack roles and product collaborations. Chat or email is the fastest way to reach me."
       />
 
@@ -39,14 +39,14 @@ function ContactPage() {
           <div className="mt-10 flex flex-wrap items-center gap-3">
             <Link
               to="/chat"
-              className="group inline-flex items-center gap-2 bg-accent px-5 py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-accent-ink transition-colors hover:bg-ink"
+              className="group inline-flex items-center gap-2 bg-accent px-5 py-3 font-mono text-[11px] tracking-[0.02em] text-accent-ink transition-colors hover:bg-ink"
             >
               Chat with me
               <ArrowRightIcon className="size-4 transition-transform duration-150 ease-out group-hover:translate-x-1" />
             </Link>
             <a
               href={`mailto:${profile.email}`}
-              className="inline-flex items-center border border-line px-5 py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-muted transition-colors hover:border-accent hover:text-accent"
+              className="inline-flex items-center border border-line px-5 py-3 font-mono text-[11px] tracking-[0.02em] text-muted transition-colors hover:border-accent hover:text-accent"
             >
               Send an email
             </a>
@@ -54,7 +54,7 @@ function ContactPage() {
               href={profile.resumeUrl}
               target="_blank"
               rel="noreferrer noopener"
-              className="inline-flex items-center gap-2 border border-line px-5 py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-muted transition-colors hover:border-accent hover:text-accent"
+              className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.02em] text-muted transition-colors hover:text-accent"
             >
               View resume
               <ArrowUpRightIcon className="size-4" />

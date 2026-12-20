@@ -28,7 +28,7 @@ export function HeroNameControls() {
 
   return (
     <div className="surface-tinted border border-line p-5 lg:col-span-2">
-      <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-accent">Hero name</h2>
+      <h2 className="font-mono text-[11px] tracking-[0.02em] text-accent">Hero name</h2>
       <p className="mt-2 text-sm leading-relaxed text-muted">
         Render the home page name as a live particle cloud. Off shows quiet type, with no canvas or
         animation.

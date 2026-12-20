@@ -1,5 +1,5 @@
 import type { FormEvent } from 'react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { GitHubIcon } from '@/components/ui/icons'
 import { PageHeader } from '@/components/ui/page-header'
 import { ChatApiError, chatFetch } from '@/lib/chat/api-client'
@@ -38,7 +38,7 @@ function errorMessage(error: unknown): string {
 
 export function SshPairPage() {
   const [status, setStatus] = useState<Status>('checking')
-  const [token, setToken] = useState<string | null>(null)
+  const tokenRef = useRef<string | null>(null)
   const [code, setCode] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [isSigningIn, setIsSigningIn] = useState(false)
@@ -55,7 +55,7 @@ export function SshPairPage() {
         setStatus('signed-out')
         return
       }
-      setToken(sessionToken)
+      tokenRef.current = sessionToken
       setStatus('ready')
     })
 
@@ -80,6 +80,7 @@ export function SshPairPage() {
   async function submit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault()
     const normalized = normalizeSshPairCode(code)
+    const token = tokenRef.current
     if (!normalized || !token || status !== 'ready') {
       return
     }
@@ -102,8 +103,8 @@ export function SshPairPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="SSH / Link"
-        title="Link this terminal."
+        eyebrow="SSH"
+        title="Link this terminal"
         description="The terminal printed an eight-character code. Sign in with the same GitHub account you use on this site, then enter the code."
       />
 
@@ -127,7 +128,7 @@ export function SshPairPage() {
                 void signIn()
               }}
               disabled={isSigningIn}
-              className="inline-flex items-center gap-2 border border-accent bg-accent px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.16em] text-accent-ink transition-colors hover:bg-ink disabled:cursor-wait disabled:opacity-60"
+              className="inline-flex items-center gap-2 border border-accent bg-accent px-4 py-2.5 font-mono text-[11px] tracking-[0.02em] text-accent-ink transition-colors hover:bg-ink disabled:cursor-wait disabled:opacity-60"
             >
               <GitHubIcon className="size-4" />
               Continue with GitHub
@@ -137,9 +138,7 @@ export function SshPairPage() {
 
         {status === 'success' ? (
           <div className="space-y-3">
-            <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-accent">
-              Terminal linked
-            </p>
+            <p className="font-mono text-[11px] tracking-[0.02em] text-accent">Terminal linked</p>
             <p className="text-sm leading-relaxed text-muted">
               Return to your terminal. The chat tab will open automatically.
             </p>
@@ -149,7 +148,7 @@ export function SshPairPage() {
         {status === 'ready' || status === 'submitting' ? (
           <form onSubmit={submit} className="space-y-5">
             <label htmlFor="ssh-pair-code" className="flex flex-col gap-2">
-              <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted">
+              <span className="font-mono text-[11px] tracking-[0.02em] text-muted">
                 Pairing code
               </span>
               <input
@@ -165,7 +164,7 @@ export function SshPairPage() {
                 inputMode="text"
                 maxLength={9}
                 placeholder="XXXX-XXXX"
-                className="w-full max-w-xs border border-line bg-canvas px-4 py-3 font-mono text-lg tracking-[0.18em] text-ink outline-none transition-colors placeholder:text-muted/50 focus:border-accent"
+                className="w-full max-w-xs border border-line bg-canvas px-4 py-3 font-mono text-lg tracking-[0.02em] text-ink outline-none transition-colors placeholder:text-muted/50 focus:border-accent"
               />
             </label>
 
@@ -178,7 +177,7 @@ export function SshPairPage() {
             <button
               type="submit"
               disabled={status === 'submitting' || normalizeSshPairCode(code) === null}
-              className="inline-flex items-center gap-2 border border-accent bg-accent px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.16em] text-accent-ink transition-colors hover:bg-ink disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-2 border border-accent bg-accent px-4 py-2.5 font-mono text-[11px] tracking-[0.02em] text-accent-ink transition-colors hover:bg-ink disabled:cursor-not-allowed disabled:opacity-50"
             >
               {status === 'submitting' ? 'Linking…' : 'Link this terminal'}
             </button>

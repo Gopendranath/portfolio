@@ -26,7 +26,7 @@ const featureSections: VirtualSection[] = [
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {siteFeatures.map((feature, index) => (
             <article key={feature.title} className="border border-line bg-surface/40 p-5">
-              <span className="font-mono text-[9px] tracking-[0.18em] text-muted">
+              <span className="font-mono text-[11px] tracking-[0.02em] text-muted">
                 {String(index + 1).padStart(2, '0')}
               </span>
               <h2 className="mt-4 text-lg font-medium text-ink">{feature.title}</h2>
@@ -48,7 +48,7 @@ const tailSections: VirtualSection[] = [
         <div className="mt-6 border border-line bg-surface/40 p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-medium text-ink">Terminal access to chat</h2>
-            <span className="inline-flex items-center gap-2 border border-line px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
+            <span className="inline-flex items-center gap-2 border border-line px-2.5 py-1.5 font-mono text-[11px] tracking-[0.02em] text-muted">
               <span className="size-1.5 bg-accent" aria-hidden="true" />
               GitHub pairing
             </span>
@@ -66,7 +66,7 @@ const tailSections: VirtualSection[] = [
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
             <Link
               to="/ssh"
-              className="group inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted transition-colors hover:text-accent"
+              className="group inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.02em] text-muted transition-colors hover:text-accent"
             >
               Link a terminal
               <ArrowRightIcon className="size-3.5 transition-transform duration-150 ease-out group-hover:translate-x-1" />
@@ -75,7 +75,7 @@ const tailSections: VirtualSection[] = [
               href={sshAccess.browserUrl}
               target="_blank"
               rel="noreferrer noopener"
-              className="group inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted transition-colors hover:text-accent"
+              className="group inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.02em] text-muted transition-colors hover:text-accent"
             >
               Open terminal
               <ArrowRightIcon className="size-3.5 transition-transform duration-150 ease-out group-hover:translate-x-1" />
@@ -118,7 +118,7 @@ const tailSections: VirtualSection[] = [
           </ExternalLink>
           <Link
             to="/chat"
-            className="group inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted transition-colors hover:text-accent"
+            className="group inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.02em] text-muted transition-colors hover:text-accent"
           >
             Open chat
             <ArrowRightIcon className="size-3.5 transition-transform duration-150 ease-out group-hover:translate-x-1" />
@@ -133,8 +133,8 @@ function MorePage() {
   return (
     <div>
       <PageHeader
-        eyebrow="06 / More"
-        title="About this site."
+        eyebrow="06"
+        title="How this site is built"
         description="How the portfolio is built, what it can do, how to tune the look, and how the live chat backend works."
       />
 

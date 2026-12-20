@@ -30,7 +30,7 @@ const projectSections: VirtualSection[] = [
     id: 'projects-more',
     estimate: 60,
     content: (
-      <p className="mt-12 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+      <p className="mt-12 font-mono text-[11px] tracking-[0.02em] text-muted">
         More experiments on{' '}
         <ExternalLink
           href="https://github.com/Gopendranath"
@@ -47,7 +47,7 @@ function ProjectsPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="02 / Projects"
+        eyebrow="02"
         title="Selected work"
         description="Six projects across product interfaces, AI systems, and browser tooling. Each one shipped or built to solve a real problem."
       />
@@ -55,7 +55,7 @@ function ProjectsPage() {
       <h2 className="sr-only">All projects</h2>
       <div className="mt-14 flex items-center justify-between gap-6 border-t border-line pt-6">
         <SectionLabel className="flex-1">All projects</SectionLabel>
-        <span className="shrink-0 font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
+        <span className="shrink-0 font-mono text-[11px] tracking-[0.02em] text-muted">
           {String(projects.length).padStart(2, '0')} projects
         </span>
       </div>

@@ -26,7 +26,7 @@ describe('screens', () => {
   })
 
   it('about shows principles and stack', () => {
-    const frame = renderScreen(<About offset={0} />).lastFrame()
+    const frame = renderScreen(<About offset={0} active />).lastFrame()
     expect(frame).toContain('Ship end to end')
     expect(frame).toContain('Frontend')
   })

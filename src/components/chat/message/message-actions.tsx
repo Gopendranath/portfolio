@@ -30,7 +30,7 @@ export function MessageActions({
           type="button"
           aria-label="Copy message"
           onClick={onCopy}
-          className="border border-line px-2 py-1 font-mono text-[9px] uppercase tracking-[0.14em] text-muted transition-colors hover:border-accent hover:text-accent"
+          className="border border-line px-2 py-1 font-mono text-[11px] tracking-[0.02em] text-muted transition-colors hover:border-accent hover:text-accent"
         >
           {copyLabel}
         </TooltipTrigger>
@@ -42,7 +42,7 @@ export function MessageActions({
             data-message-action="edit"
             aria-label="Edit message"
             onClick={onEdit}
-            className="border border-line px-2 py-1 font-mono text-[9px] uppercase tracking-[0.14em] text-muted transition-colors hover:border-accent hover:text-accent"
+            className="border border-line px-2 py-1 font-mono text-[11px] tracking-[0.02em] text-muted transition-colors hover:border-accent hover:text-accent"
           >
             Edit
           </TooltipTrigger>
@@ -54,7 +54,7 @@ export function MessageActions({
             type="button"
             aria-label="Retry message"
             onClick={onRetry}
-            className="border border-line px-2 py-1 font-mono text-[9px] uppercase tracking-[0.14em] text-muted transition-colors hover:border-accent hover:text-accent"
+            className="border border-line px-2 py-1 font-mono text-[11px] tracking-[0.02em] text-muted transition-colors hover:border-accent hover:text-accent"
           >
             Retry
           </TooltipTrigger>

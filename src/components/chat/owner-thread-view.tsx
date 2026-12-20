@@ -79,7 +79,7 @@ export function OwnerThreadView({
               void handleMarkUnread()
             }}
             disabled={isMarkingUnread}
-            className="border border-line px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted transition-colors hover:border-accent hover:text-accent disabled:cursor-wait disabled:opacity-50"
+            className="border border-line px-2.5 py-1.5 font-mono text-[11px] tracking-[0.02em] text-muted transition-colors hover:border-accent hover:text-accent disabled:cursor-wait disabled:opacity-50"
           >
             Mark unread
           </button>

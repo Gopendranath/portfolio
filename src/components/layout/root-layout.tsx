@@ -61,10 +61,10 @@ export function RootLayout() {
           {isChat ? null : (
             <footer className="border-t border-line">
               <div className="safe-x safe-x-lg mx-auto flex w-full max-w-[1120px] flex-col gap-4 py-8 md:flex-row md:items-center md:justify-between">
-                <p className="cursor-target font-mono text-[9px] uppercase tracking-[0.18em] text-muted">
+                <p className="cursor-target font-mono text-[11px] tracking-[0.02em] text-muted">
                   © {siteYear} {profile.name}
                 </p>
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[11px] tracking-[0.02em] text-muted">
                   <a
                     href={profile.locationUrl}
                     target="_blank"

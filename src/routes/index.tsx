@@ -27,7 +27,7 @@ function HomePage() {
   return (
     <div>
       <section className="max-w-4xl">
-        <p className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
+        <p className="flex items-center gap-3 font-mono text-[11px] tracking-[0.02em] text-muted">
           <span className="h-px w-10 bg-accent" aria-hidden="true" />
           <ScrambleText text={profile.role} animateOnHover />
           <span aria-hidden="true">·</span>
@@ -56,14 +56,14 @@ function HomePage() {
         <div className="mt-8 flex flex-wrap items-center gap-4">
           <Link
             to="/projects"
-            className="group inline-flex items-center gap-2 bg-accent px-5 py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-accent-ink transition-colors hover:bg-ink"
+            className="group inline-flex items-center gap-2 bg-accent px-5 py-3 font-mono text-[11px] tracking-[0.02em] text-accent-ink transition-colors hover:bg-ink"
           >
             View projects
             <ArrowRightIcon className="size-4 transition-transform duration-150 ease-out group-hover:translate-x-1" />
           </Link>
           <a
             href={`mailto:${profile.email}`}
-            className="inline-flex items-center border border-line px-5 py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-muted transition-colors hover:border-accent hover:text-accent"
+            className="inline-flex items-center border border-line px-5 py-3 font-mono text-[11px] tracking-[0.02em] text-muted transition-colors hover:border-accent hover:text-accent"
           >
             Email me
           </a>
@@ -83,7 +83,7 @@ function HomePage() {
           <SectionLabel className="flex-1">Selected work</SectionLabel>
           <Link
             to="/projects"
-            className="group inline-flex shrink-0 items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted transition-colors hover:text-accent"
+            className="group inline-flex shrink-0 items-center gap-1.5 font-mono text-[11px] tracking-[0.02em] text-muted transition-colors hover:text-accent"
           >
             All projects
             <ArrowRightIcon className="size-3.5 transition-transform duration-150 ease-out group-hover:translate-x-1" />

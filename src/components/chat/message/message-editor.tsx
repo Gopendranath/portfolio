@@ -40,7 +40,7 @@ export function MessageEditor({
         <button
           type="button"
           onClick={onCancel}
-          className="border border-line px-2 py-1 font-mono text-[9px] uppercase tracking-[0.14em] text-muted transition-colors hover:border-accent hover:text-accent"
+          className="border border-line px-2 py-1 font-mono text-[11px] tracking-[0.02em] text-muted transition-colors hover:border-accent hover:text-accent"
         >
           Cancel edit
         </button>
@@ -48,7 +48,7 @@ export function MessageEditor({
           type="button"
           onClick={onSave}
           disabled={!draft.trim()}
-          className="border border-accent bg-accent px-2 py-1 font-mono text-[9px] uppercase tracking-[0.14em] text-accent-ink transition-colors hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
+          className="border border-accent bg-accent px-2 py-1 font-mono text-[11px] tracking-[0.02em] text-accent-ink transition-colors hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
         >
           Save edit
         </button>

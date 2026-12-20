@@ -99,7 +99,7 @@ export function AssistantHistoryDialog({
           >
             Chats.
           </h2>
-          <p className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
+          <p className="mt-0.5 font-mono text-[11px] tracking-[0.02em] text-muted">
             Assistant history
           </p>
         </div>
@@ -118,7 +118,7 @@ export function AssistantHistoryDialog({
           ref={newChatRef}
           type="button"
           onClick={onNew}
-          className="w-full bg-accent px-3 py-2.5 font-mono text-[10px] uppercase tracking-[0.16em] text-accent-ink transition-colors hover:bg-ink"
+          className="w-full bg-accent px-3 py-2.5 font-mono text-[11px] tracking-[0.02em] text-accent-ink transition-colors hover:bg-ink"
         >
           New chat
         </button>

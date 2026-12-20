@@ -64,7 +64,7 @@ export function MessageBubble({
         }`}
       >
         {isUser ? null : (
-          <p className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
+          <p className="mb-1 font-mono text-[11px] tracking-[0.02em] text-muted">
             {incomingLabel ?? profile.name}
           </p>
         )}

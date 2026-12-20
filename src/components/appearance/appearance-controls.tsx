@@ -17,7 +17,7 @@ export function AppearanceControls() {
         <button
           type="button"
           onClick={resetAppearance}
-          className="shrink-0 font-mono text-[9px] uppercase tracking-[0.14em] text-muted transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="shrink-0 font-mono text-[11px] tracking-[0.02em] text-muted transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           Reset
         </button>
@@ -25,10 +25,7 @@ export function AppearanceControls() {
 
       <div className="mt-8 grid gap-4 lg:grid-cols-2">
         <div className="surface-tinted border border-line p-5">
-          <h2
-            id={cursorLabelId}
-            className="font-mono text-[10px] uppercase tracking-[0.18em] text-accent"
-          >
+          <h2 id={cursorLabelId} className="font-mono text-[11px] tracking-[0.02em] text-accent">
             Cursor
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -69,10 +66,7 @@ export function AppearanceControls() {
         </div>
 
         <div className="surface-tinted border border-line p-5">
-          <h2
-            id={accentLabelId}
-            className="font-mono text-[10px] uppercase tracking-[0.18em] text-accent"
-          >
+          <h2 id={accentLabelId} className="font-mono text-[11px] tracking-[0.02em] text-accent">
             Theme color
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -101,16 +95,14 @@ export function AppearanceControls() {
                     className="size-4 shrink-0 rounded-full border border-line"
                     style={{ backgroundColor: palette.swatch }}
                   />
-                  <span className="font-mono text-[9px] uppercase tracking-[0.12em]">
-                    {palette.label}
-                  </span>
+                  <span className="font-mono text-[11px] tracking-[0.02em]">{palette.label}</span>
                 </AppearanceRadio>
               )
             })}
           </div>
 
           <div className="mt-5 border border-line bg-canvas/60 p-4">
-            <p className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
+            <p className="flex items-center gap-2 font-mono text-[11px] tracking-[0.02em] text-muted">
               <span className="size-1.5 bg-accent" aria-hidden="true" />
               Preview
             </p>
@@ -119,10 +111,10 @@ export function AppearanceControls() {
               states.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <span className="border border-accent/40 bg-accent/10 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.1em] text-accent">
+              <span className="border border-accent/40 bg-accent/10 px-2 py-1 font-mono text-[11px] tracking-[0.02em] text-accent">
                 Tag
               </span>
-              <span className="border border-line px-2 py-1 font-mono text-[9px] uppercase tracking-[0.1em] text-muted">
+              <span className="border border-line px-2 py-1 font-mono text-[11px] tracking-[0.02em] text-muted">
                 Muted
               </span>
             </div>
@@ -132,7 +124,7 @@ export function AppearanceControls() {
         <HeroNameControls />
       </div>
 
-      <p className="mt-4 font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
+      <p className="mt-4 font-mono text-[11px] tracking-[0.02em] text-muted">
         Preferences save to this browser.
       </p>
     </section>

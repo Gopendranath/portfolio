@@ -19,7 +19,7 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
 
   return (
     <article className="cursor-target group relative flex h-full flex-col border border-line bg-surface/60 p-5 transition-colors hover:border-muted/60 sm:p-6">
-      <div className="flex items-center justify-between gap-4 font-mono text-[9px] uppercase tracking-[0.18em] text-muted">
+      <div className="flex items-center justify-between gap-4 font-mono text-[11px] tracking-[0.02em] text-muted">
         <span>{String(index).padStart(2, '0')}</span>
         <span>{project.year}</span>
       </div>
@@ -43,7 +43,7 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
                 translate="no"
                 className="flex text-muted transition-colors hover:text-ink"
               >
-                <TechnologyIcon brand name={icon} className="size-5 shrink-0" />
+                <TechnologyIcon name={icon} className="size-5 shrink-0" />
                 <span className="sr-only">{technology}</span>
               </li>
             )
@@ -60,7 +60,7 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
             <li
               key={technology}
               translate="no"
-              className="border border-line bg-canvas px-2 py-1 font-mono text-[9px] uppercase tracking-[0.1em] text-muted"
+              className="border border-line bg-canvas px-2 py-1 font-mono text-[11px] tracking-[0.02em] text-muted"
             >
               {technology}
             </li>
@@ -68,7 +68,7 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
         </ul>
       ) : null}
 
-      <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-4 font-mono text-[10px] uppercase tracking-[0.14em]">
+      <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-4 font-mono text-[11px] tracking-[0.02em]">
         {project.links.map((link) => (
           <ExternalLink
             key={link.href}

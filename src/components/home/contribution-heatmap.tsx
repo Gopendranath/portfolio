@@ -9,9 +9,9 @@ import {
 
 const levelClasses: Record<ContributionLevel, string> = {
   0: 'bg-line/35',
-  1: 'bg-accent/20',
-  2: 'bg-accent/40',
-  3: 'bg-accent/65',
+  1: 'bg-muted/25',
+  2: 'bg-muted/45',
+  3: 'bg-muted/65',
   4: 'bg-accent',
 }
 
@@ -116,12 +116,12 @@ export function ContributionHeatmap({
         onKeyDown={handleKeyDown}
         className="m-0 min-w-0 border-0 p-0"
       >
-        <div className="flex gap-[3px] pl-8" aria-hidden="true">
+        <div className="flex gap-1 pl-8" aria-hidden="true">
           {weeks.map((week, weekIndex) => (
             <div key={getWeekKey(week)} className="relative h-3.5 min-w-0 flex-1">
               {monthLabels[weekIndex] ? (
                 <span
-                  className={`whitespace-nowrap font-mono text-[8px] uppercase tracking-[0.12em] text-muted ${
+                  className={`whitespace-nowrap font-mono text-[11px] tracking-[0.02em] text-muted ${
                     weekIndex === lastMonthLabelIndex ? 'absolute right-0 top-0' : 'block'
                   }`}
                 >
@@ -134,7 +134,7 @@ export function ContributionHeatmap({
 
         <div className="mt-1 flex gap-3">
           <div
-            className="grid w-5 shrink-0 gap-[3px] font-mono text-[8px] uppercase tracking-[0.1em] text-muted"
+            className="grid w-5 shrink-0 gap-1 font-mono text-[11px] tracking-[0.02em] text-muted"
             style={{ gridTemplateRows: 'repeat(7, minmax(0, 1fr))' }}
             aria-hidden="true"
           >
@@ -145,9 +145,9 @@ export function ContributionHeatmap({
             ))}
           </div>
 
-          <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
             {weekdayRows.map((row, rowIndex) => (
-              <div key={row.id} className="flex gap-[3px]">
+              <div key={row.id} className="flex gap-1">
                 {weeks.map((week) => {
                   const day = week.days[rowIndex]
 
@@ -192,7 +192,7 @@ export function ContributionHeatmap({
         </div>
       </fieldset>
 
-      <div className="mt-3 flex items-center justify-end gap-2 font-mono text-[8px] uppercase tracking-[0.12em] text-muted">
+      <div className="mt-3 flex items-center justify-end gap-2 font-mono text-[11px] tracking-[0.02em] text-muted">
         <span>Less</span>
         <div className="flex gap-1" aria-hidden="true">
           {([0, 1, 2, 3, 4] as const).map((level) => (

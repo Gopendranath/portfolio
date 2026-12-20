@@ -65,7 +65,7 @@ export function OwnerInbox({ onBack }: OwnerInboxProps) {
               onClick={() => setSelected(item)}
               className="flex w-full items-start gap-3 border border-line bg-surface/40 p-3 text-left transition-colors hover:border-accent"
             >
-              <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center border border-line bg-canvas font-mono text-[9px] uppercase tracking-[0.12em] text-accent">
+              <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center border border-line bg-canvas font-mono text-[11px] tracking-[0.02em] text-accent">
                 {item.githubLogin?.slice(0, 2).toUpperCase() ?? 'GH'}
               </span>
               <span className="min-w-0 flex-1">
@@ -75,7 +75,7 @@ export function OwnerInbox({ onBack }: OwnerInboxProps) {
                   </span>
                   <time
                     dateTime={item.lastMessageAt}
-                    className="shrink-0 font-mono text-[9px] tracking-[0.12em] text-muted"
+                    className="shrink-0 font-mono text-[11px] tracking-[0.02em] text-muted"
                   >
                     {timeFormatter.format(new Date(item.lastMessageAt))}
                   </time>
@@ -83,7 +83,7 @@ export function OwnerInbox({ onBack }: OwnerInboxProps) {
                 <span className="mt-1 block truncate text-xs text-muted">{item.lastMessage}</span>
               </span>
               {item.unreadCount > 0 ? (
-                <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-accent font-mono text-[9px] text-accent-ink">
+                <span className="flex size-5 shrink-0 items-center justify-center bg-accent font-mono text-[11px] text-accent-ink">
                   {item.unreadCount}
                 </span>
               ) : null}
@@ -98,7 +98,7 @@ export function OwnerInbox({ onBack }: OwnerInboxProps) {
               void threadsQuery.fetchNextPage()
             }}
             disabled={threadsQuery.isFetchingNextPage}
-            className="mt-4 w-full border border-line px-3 py-2 font-mono text-[9px] uppercase tracking-[0.14em] text-muted transition-colors hover:border-accent hover:text-accent disabled:cursor-wait disabled:opacity-50"
+            className="mt-4 w-full border border-line px-3 py-2 font-mono text-[11px] tracking-[0.02em] text-muted transition-colors hover:border-accent hover:text-accent disabled:cursor-wait disabled:opacity-50"
           >
             {threadsQuery.isFetchingNextPage ? 'Loading…' : 'Load more threads'}
           </button>

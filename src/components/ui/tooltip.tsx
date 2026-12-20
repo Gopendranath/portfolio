@@ -107,7 +107,7 @@ export function Tooltip({ label, placement = 'top', className = '', children }: 
               id={tooltipId}
               role="tooltip"
               style={{ left: position.left, top: position.top }}
-              className={`pointer-events-none fixed z-[80] whitespace-nowrap border border-line bg-elevated px-2 py-1 font-mono text-[9px] uppercase tracking-[0.14em] text-ink shadow-[0_4px_16px_rgb(0_0_0/0.35)] ${
+              className={`pointer-events-none fixed z-[80] whitespace-nowrap border border-line bg-elevated px-2 py-1 font-mono text-[11px] tracking-[0.02em] text-ink ${
                 placementClasses[position.placement]
               }`}
             >

@@ -7,7 +7,7 @@ interface CopyButtonProps {
 }
 
 const baseClassName =
-  'cursor-target shrink-0 font-mono text-[9px] uppercase tracking-[0.12em] text-muted transition-colors hover:text-accent'
+  'cursor-target shrink-0 font-mono text-[11px] tracking-[0.02em] text-muted transition-colors hover:text-accent'
 
 export function CopyButton({
   value,

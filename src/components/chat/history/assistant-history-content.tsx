@@ -41,7 +41,7 @@ export function AssistantHistoryContent({
           <button
             type="button"
             onClick={onRetry}
-            className="mt-2 border border-line px-2 py-1 font-mono text-[9px] uppercase tracking-[0.14em] text-muted transition-colors hover:border-accent hover:text-accent"
+            className="mt-2 border border-line px-2 py-1 font-mono text-[11px] tracking-[0.02em] text-muted transition-colors hover:border-accent hover:text-accent"
           >
             Retry
           </button>
@@ -69,7 +69,7 @@ export function AssistantHistoryContent({
           type="button"
           onClick={onLoadMore}
           disabled={isFetchingMore}
-          className="mt-4 w-full border border-line px-3 py-2 font-mono text-[9px] uppercase tracking-[0.14em] text-muted transition-colors hover:border-accent hover:text-accent disabled:cursor-wait disabled:opacity-50"
+          className="mt-4 w-full border border-line px-3 py-2 font-mono text-[11px] tracking-[0.02em] text-muted transition-colors hover:border-accent hover:text-accent disabled:cursor-wait disabled:opacity-50"
         >
           {isFetchingMore ? 'Loading…' : 'Load more chats'}
         </button>

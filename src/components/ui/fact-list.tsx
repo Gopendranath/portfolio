@@ -19,9 +19,7 @@ export function FactList({ items, className }: FactListProps) {
     >
       {items.map((fact) => (
         <div key={fact.label} className="flex items-start justify-between gap-6 py-3">
-          <dt className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
-            {fact.label}
-          </dt>
+          <dt className="font-mono text-[11px] tracking-[0.02em] text-muted">{fact.label}</dt>
           <dd className="text-right text-sm text-ink">{fact.value}</dd>
         </div>
       ))}

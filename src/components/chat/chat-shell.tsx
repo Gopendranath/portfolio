@@ -22,9 +22,7 @@ function ChatLoading() {
         </div>
       </div>
       <div className="flex flex-1 items-center justify-center p-6">
-        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
-          Loading session…
-        </p>
+        <p className="font-mono text-[11px] tracking-[0.02em] text-muted">Loading session…</p>
       </div>
     </section>
   )

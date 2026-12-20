@@ -27,12 +27,12 @@ export function ThemeToggle({ className = '' }: ThemeToggleProps) {
         ) : (
           <SunIcon className="size-3.5 text-accent" />
         )}
-        <span className="font-mono text-[9px] uppercase leading-none tracking-[0.16em] text-ink transition-colors group-hover:text-accent">
+        <span className="font-mono text-[11px] leading-none tracking-[0.02em] text-ink transition-colors group-hover:text-accent">
           {currentTheme}
         </span>
         <span
           aria-hidden="true"
-          className="border border-line px-1 py-0.5 font-mono text-[8px] uppercase leading-none tracking-[0.12em] text-muted transition-colors group-hover:border-accent/40 group-hover:text-accent"
+          className="border border-line px-1 py-0.5 font-mono text-[11px] leading-none tracking-[0.02em] text-muted transition-colors group-hover:border-accent/40 group-hover:text-accent"
         >
           T
         </span>

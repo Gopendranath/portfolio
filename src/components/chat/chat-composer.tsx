@@ -100,7 +100,7 @@ export function ChatComposer({
             type="button"
             onClick={onStop}
             aria-label="Stop response"
-            className="inline-flex h-11 shrink-0 items-center gap-2 border border-line px-4 font-mono text-[10px] uppercase tracking-[0.16em] text-ink transition-colors hover:border-accent hover:text-accent"
+            className="inline-flex h-11 shrink-0 items-center gap-2 border border-line px-4 font-mono text-[11px] tracking-[0.02em] text-ink transition-colors hover:border-accent hover:text-accent"
           >
             Stop
             <StopIcon className="size-4" />
@@ -110,14 +110,14 @@ export function ChatComposer({
             type="submit"
             disabled={!canSend}
             aria-label="Send message"
-            className="inline-flex h-11 shrink-0 items-center gap-2 bg-accent px-4 font-mono text-[10px] uppercase tracking-[0.16em] text-accent-ink transition-colors hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex h-11 shrink-0 items-center gap-2 bg-accent px-4 font-mono text-[11px] tracking-[0.02em] text-accent-ink transition-colors hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
           >
             Send
             <ArrowRightIcon className="size-4" />
           </button>
         )}
       </div>
-      <div className="mt-2 flex min-h-4 items-center justify-between gap-3 font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
+      <div className="mt-2 flex min-h-4 items-center justify-between gap-3 font-mono text-[11px] tracking-[0.02em] text-muted">
         <span>
           {disabledReason ??
             (isStreaming ? 'Streaming response…' : 'Enter sends · Shift+Enter newline')}

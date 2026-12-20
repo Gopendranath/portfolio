@@ -16,14 +16,14 @@ export function AppSidebar() {
       data-lenis-prevent
     >
       <Link to="/" className="group flex items-start gap-3">
-        <span className="avatar-frame relative block size-10 shrink-0 overflow-hidden border border-line transition-colors group-hover:border-accent/60">
+        <span className="relative block size-10 shrink-0 overflow-hidden border border-line transition-colors group-hover:border-accent/60">
           <Avatar className="size-full" sizes="40px" priority />
         </span>
         <span className="min-w-0">
-          <span className="block text-sm font-medium uppercase text-ink" translate="no">
+          <span className="block text-sm font-medium text-ink" translate="no">
             {profile.name}
           </span>
-          <span className="mt-1.5 block font-mono text-[9px] uppercase leading-relaxed tracking-[0.16em] text-muted">
+          <span className="mt-1.5 block font-mono text-[11px] leading-relaxed tracking-[0.02em] text-muted">
             <ScrambleText text={profile.role} animateOnHover />
           </span>
         </span>
@@ -33,7 +33,7 @@ export function AppSidebar() {
         href={profile.locationUrl}
         target="_blank"
         rel="noreferrer noopener"
-        className="cursor-target mt-4 block font-mono text-[9px] uppercase leading-relaxed tracking-[0.14em] text-muted transition-colors hover:text-accent"
+        className="cursor-target mt-4 block font-mono text-[11px] leading-relaxed tracking-[0.02em] text-muted transition-colors hover:text-accent"
       >
         <span className="block">{profile.location}</span>
         <span className="block">{profile.timezone}</span>
@@ -45,14 +45,12 @@ export function AppSidebar() {
         <StatusBadge label={profile.availability} />
 
         <div>
-          <p className="mb-3 font-mono text-[9px] uppercase tracking-[0.2em] text-muted">
-            Elsewhere
-          </p>
+          <p className="mb-3 font-mono text-[11px] tracking-[0.02em] text-muted">Elsewhere</p>
           <SocialLinks />
         </div>
 
         <div className="flex items-center justify-between gap-3">
-          <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted">Theme</span>
+          <span className="font-mono text-[11px] tracking-[0.02em] text-muted">Theme</span>
           <ThemeToggle />
         </div>
 
@@ -60,13 +58,13 @@ export function AppSidebar() {
           href={profile.resumeUrl}
           target="_blank"
           rel="noreferrer noopener"
-          className="flex w-full items-center justify-between border border-line px-3 py-3 font-mono text-[9px] uppercase tracking-[0.14em] text-muted transition-colors hover:border-accent hover:text-accent"
+          className="flex w-full items-center justify-between border border-line px-3 py-3 font-mono text-[11px] tracking-[0.02em] text-muted transition-colors hover:border-accent hover:text-accent"
         >
           <span>Resume</span>
           <ArrowUpRightIcon className="size-3.5" />
         </a>
 
-        <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted">
+        <p className="font-mono text-[11px] tracking-[0.02em] text-muted">
           © {siteYear} {profile.firstName}
         </p>
       </div>

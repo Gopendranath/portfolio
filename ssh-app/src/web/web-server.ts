@@ -335,9 +335,11 @@ export function createWebServer(options: WebServerOptions): WebServer {
       return { port: address !== null && typeof address === 'object' ? address.port : options.port }
     },
     async close() {
-      for (const state of [...sessions]) {
-        await teardown(state, 'shutdown', 'Service restarting. Reconnect in a few seconds.')
-      }
+      await Promise.all(
+        [...sessions].map((state) =>
+          teardown(state, 'shutdown', 'Service restarting. Reconnect in a few seconds.'),
+        ),
+      )
       wss.close()
       await new Promise<void>((resolve, reject) => {
         server.close((error) => (error ? reject(error) : resolve()))

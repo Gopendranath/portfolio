@@ -32,7 +32,7 @@ export function BuyMeCoffee({
         aria-hidden="true"
         width="424"
         className={cn(
-          'absolute top-0 left-0 w-full h-full scale-[2] translate-x-6 group-hover:scale-50 group-hover:opacity-0 duration-300 group-hover:delay-0 delay-200',
+          'absolute top-0 left-0 w-full h-full scale-[2] translate-x-6 group-hover:scale-100 group-hover:opacity-0 duration-300 group-hover:delay-0 delay-200',
         )}
         height="424"
         viewBox="0 0 424 424"
@@ -503,7 +503,7 @@ export function BuyMeCoffee({
 
       <div
         className={cn(
-          'relative z-1 w-40 h-44 bg-[#FFDD06] border-[#FAFAFA] border-2 group-hover:p-0 p-2 rounded-md duration-500 transition-transform ease-in-out group-hover:scale-[2] group-hover:translate-y-24',
+          'relative z-1 w-40 h-44 bg-[#FFDD06] border-[#FAFAFA] border-2 p-2 rounded-md duration-500 transition-transform ease-in-out group-hover:scale-105 group-hover:translate-y-1',
           iconClassName,
         )}
       >
@@ -522,7 +522,7 @@ export function BuyMeCoffee({
               fill="#371A45"
             />
           </g>
-          <g className=" -translate-x-4 group-hover:translate-y-20 group-hover:scale-75  delay-150 duration-300 transition-transform ease-linear  group-hover:translate-x-6 group-hover:-rotate-12">
+          <g className=" -translate-x-4 group-hover:translate-y-2 group-hover:scale-105  delay-150 duration-300 transition-transform ease-linear  group-hover:translate-x-2 group-hover:-rotate-3">
             <path
               d="M204.31 64.2837L204.152 64.2049L203.758 64.0474C203.837 64.2049 204.073 64.2837 204.31 64.2837Z"
               fill="#010202"
@@ -600,7 +600,7 @@ export function BuyMeCoffee({
         width="65"
         height="13"
         className={cn(
-          'absolute top-[3.1rem] opacity-0 group-hover:opacity-100 delay-100 transition-all duration-300 w-full flex justify-center group-hover:scale-[3]',
+          'absolute top-[3.1rem] opacity-0 group-hover:opacity-100 delay-100 transition-[transform,opacity] duration-300 w-full flex justify-center group-hover:scale-105',
           textSvgClassName,
         )}
         viewBox="0 0 65 13"

@@ -1,5 +1,12 @@
 import { Box, type DOMElement, Text, useBoxMetrics, useInput } from 'ink'
-import { type ReactElement, useEffect, useRef, useState } from 'react'
+import {
+  type Dispatch,
+  type ReactElement,
+  type SetStateAction,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 import type { ChatState } from '../../chat/state.ts'
 import type { ChatController } from '../../chat/use-chat.ts'
 import { useTheme } from '../theme-context.tsx'
@@ -30,6 +37,92 @@ function stripControl(input: string): string {
     }
   }
   return output
+}
+
+interface ChatKey {
+  upArrow: boolean
+  downArrow: boolean
+  escape: boolean
+  return: boolean
+  backspace: boolean
+  delete: boolean
+  ctrl: boolean
+  meta: boolean
+}
+
+interface ChatScrollContext {
+  chat: ChatController
+  state: ChatState
+  maxOffsetRef: { current: number }
+  setScrollFromBottom: Dispatch<SetStateAction<number>>
+}
+
+interface ChatComposeContext extends ChatScrollContext {
+  setComposing: (value: boolean) => void
+}
+
+function handleComposingKey(input: string, key: ChatKey, context: ChatComposeContext): void {
+  const { chat, state, setComposing, maxOffsetRef, setScrollFromBottom } = context
+
+  if (key.upArrow) {
+    setScrollFromBottom((value) => Math.min(maxOffsetRef.current, value + 1))
+    return
+  }
+  if (key.downArrow) {
+    setScrollFromBottom((value) => Math.max(0, value - 1))
+    return
+  }
+  if (key.escape) {
+    if (state.streaming) {
+      chat.stop()
+    } else {
+      setComposing(false)
+    }
+    return
+  }
+  if (key.return) {
+    if (state.draft.trim()) {
+      chat.send()
+    }
+    return
+  }
+  if (key.backspace || key.delete) {
+    chat.setDraft(Array.from(state.draft).slice(0, -1).join(''))
+    return
+  }
+  if (key.ctrl && input === 'u') {
+    chat.setDraft('')
+    return
+  }
+  if (key.ctrl || key.meta) {
+    return
+  }
+
+  const text = stripControl(input)
+  if (text) {
+    chat.setDraft((state.draft + text).slice(0, MAX_MESSAGE_LENGTH))
+  }
+}
+
+function handleBrowseKey(_input: string, key: ChatKey, context: ChatScrollContext): void {
+  const { chat, state, maxOffsetRef, setScrollFromBottom } = context
+
+  if (state.historyOpen) {
+    return
+  }
+  if (key.upArrow) {
+    setScrollFromBottom((value) => Math.min(maxOffsetRef.current, value + 1))
+  } else if (key.downArrow) {
+    setScrollFromBottom((value) => Math.max(0, value - 1))
+  } else if (key.escape) {
+    if (state.streaming) {
+      chat.stop()
+    } else if (state.status === 'pairing') {
+      chat.cancelPairing()
+    } else {
+      chat.dismissError()
+    }
+  }
 }
 
 function MessageList({ state }: { state: ChatState }): ReactElement {
@@ -131,6 +224,133 @@ function StatusBody({
   return <MessageList state={state} />
 }
 
+type Theme = ReturnType<typeof useTheme>['theme']
+
+function getDraftCounter(draft: string): string {
+  return draft.length >= 1800 ? ` ${draft.length}/${MAX_MESSAGE_LENGTH}` : ''
+}
+
+function getDraftTail(draft: string, columns: number, counter: string): string {
+  const tailWidth = Math.max(8, columns - 11 - counter.length)
+  return draft.length > tailWidth ? Array.from(draft).slice(-tailWidth).join('') : draft
+}
+
+function ChatHistory({ state, theme }: { state: ChatState; theme: Theme }): ReactElement | null {
+  if (!state.historyOpen) {
+    return null
+  }
+
+  const HISTORY_WINDOW = 8
+  const historyStart = Math.max(
+    0,
+    Math.min(
+      state.historyIndex - Math.floor(HISTORY_WINDOW / 2),
+      state.conversations.length - HISTORY_WINDOW,
+    ),
+  )
+  const visibleConversations = state.conversations.slice(
+    historyStart,
+    historyStart + HISTORY_WINDOW,
+  )
+
+  return (
+    <Box flexDirection="column" marginBottom={1} flexShrink={0}>
+      <Text bold color={theme.accent}>
+        History
+      </Text>
+      {state.conversations.length === 0 ? (
+        <Text color={theme.muted}>No conversations yet.</Text>
+      ) : (
+        visibleConversations.map((conversation, offset) => {
+          const index = historyStart + offset
+          const active = index === state.historyIndex
+          return (
+            <Text key={conversation.id} bold={active} color={active ? theme.accent : theme.ink}>
+              {active ? '▸ ' : '  '}
+              {conversation.title || 'Untitled'}
+            </Text>
+          )
+        })
+      )}
+      <Text color={theme.muted}>↑/↓ select · enter open · esc close</Text>
+    </Box>
+  )
+}
+
+function ChatSessionHeader({
+  state,
+  theme,
+}: {
+  state: ChatState
+  theme: Theme
+}): ReactElement | null {
+  if (state.status !== 'ready') {
+    return null
+  }
+
+  const target =
+    state.target === 'owner' ? 'Gopendranath' : (state.conversationTitle ?? 'assistant')
+
+  return (
+    <Box flexDirection="column" marginBottom={1}>
+      <Text color={theme.muted}>
+        signed in as {state.login ?? 'GitHub user'} · {target}
+        {state.streaming ? ' · assistant is typing' : ''}
+      </Text>
+    </Box>
+  )
+}
+
+function ChatFeedback({ state, theme }: { state: ChatState; theme: Theme }): ReactElement {
+  const showError =
+    Boolean(state.error) && state.status !== 'unavailable' && state.status !== 'signed-out'
+  const showNotice = Boolean(state.notice) && state.status === 'ready'
+
+  return (
+    <>
+      {showError ? (
+        <Box marginTop={1}>
+          <Text color={ERROR_COLOR}>{state.error}</Text>
+        </Box>
+      ) : null}
+      {showNotice ? (
+        <Box marginTop={1}>
+          <Text color={theme.muted}>{state.notice}</Text>
+        </Box>
+      ) : null}
+    </>
+  )
+}
+
+function ChatComposer({
+  state,
+  theme,
+  composing,
+  draftTail,
+  counter,
+}: {
+  state: ChatState
+  theme: Theme
+  composing: boolean
+  draftTail: string
+  counter: string
+}): ReactElement | null {
+  if (state.status !== 'ready') {
+    return null
+  }
+
+  return (
+    <Box flexShrink={0} marginTop={1}>
+      <Text color={theme.accent}>› </Text>
+      <Text color={theme.ink}>
+        {draftTail}
+        {composing ? '█' : ''}
+      </Text>
+      {counter ? <Text color={theme.muted}>{counter}</Text> : null}
+    </Box>
+  )
+}
+
 export function Chat({ chat, composing, setComposing, active, columns }: ChatProps): ReactElement {
   const { theme } = useTheme()
   const state = chat.getState()
@@ -148,121 +368,29 @@ export function Chat({ chat, composing, setComposing, active, columns }: ChatPro
     maxOffsetRef.current = maxOffset
   }, [maxOffset])
 
-  const HISTORY_WINDOW = 8
-  const historyStart = Math.max(
-    0,
-    Math.min(
-      state.historyIndex - Math.floor(HISTORY_WINDOW / 2),
-      state.conversations.length - HISTORY_WINDOW,
-    ),
-  )
-  const visibleConversations = state.conversations.slice(
-    historyStart,
-    historyStart + HISTORY_WINDOW,
-  )
-
-  const counter = state.draft.length >= 1800 ? ` ${state.draft.length}/${MAX_MESSAGE_LENGTH}` : ''
-  const tailWidth = Math.max(8, columns - 11 - counter.length)
-  const draftTail =
-    state.draft.length > tailWidth
-      ? Array.from(state.draft).slice(-tailWidth).join('')
-      : state.draft
+  const counter = getDraftCounter(state.draft)
+  const draftTail = getDraftTail(state.draft, columns, counter)
 
   useInput(
-    (input, key) => {
-      if (key.upArrow) {
-        setScrollFromBottom((value) => Math.min(maxOffsetRef.current, value + 1))
-        return
-      }
-      if (key.downArrow) {
-        setScrollFromBottom((value) => Math.max(0, value - 1))
-        return
-      }
-      if (key.escape) {
-        if (state.streaming) {
-          chat.stop()
-        } else {
-          setComposing(false)
-        }
-        return
-      }
-
-      if (key.return) {
-        if (state.draft.trim()) {
-          chat.send()
-        }
-        return
-      }
-
-      if (key.backspace || key.delete) {
-        chat.setDraft(Array.from(state.draft).slice(0, -1).join(''))
-        return
-      }
-
-      if (key.ctrl && input === 'u') {
-        chat.setDraft('')
-        return
-      }
-
-      if (key.ctrl || key.meta) {
-        return
-      }
-
-      const text = stripControl(input)
-      if (!text) {
-        return
-      }
-      chat.setDraft((state.draft + text).slice(0, MAX_MESSAGE_LENGTH))
-    },
+    (input, key) =>
+      handleComposingKey(input, key, {
+        chat,
+        state,
+        setComposing,
+        maxOffsetRef,
+        setScrollFromBottom,
+      }),
     { isActive: active && composing },
   )
 
   useInput(
-    (_input, key) => {
-      if (state.historyOpen) {
-        return
-      }
-      if (key.upArrow) {
-        setScrollFromBottom((value) => Math.min(maxOffsetRef.current, value + 1))
-      } else if (key.downArrow) {
-        setScrollFromBottom((value) => Math.max(0, value - 1))
-      } else if (key.escape) {
-        if (state.streaming) {
-          chat.stop()
-        } else if (state.status === 'pairing') {
-          chat.cancelPairing()
-        } else {
-          chat.dismissError()
-        }
-      }
-    },
+    (input, key) => handleBrowseKey(input, key, { chat, state, maxOffsetRef, setScrollFromBottom }),
     { isActive: active && !composing },
   )
 
   return (
     <Box flexDirection="column" flexGrow={1}>
-      {state.historyOpen ? (
-        <Box flexDirection="column" marginBottom={1} flexShrink={0}>
-          <Text bold color={theme.accent}>
-            History
-          </Text>
-          {state.conversations.length === 0 ? (
-            <Text color={theme.muted}>No conversations yet.</Text>
-          ) : (
-            visibleConversations.map((conversation, offset) => {
-              const index = historyStart + offset
-              const active = index === state.historyIndex
-              return (
-                <Text key={conversation.id} bold={active} color={active ? theme.accent : theme.ink}>
-                  {active ? '▸ ' : '  '}
-                  {conversation.title || 'Untitled'}
-                </Text>
-              )
-            })
-          )}
-          <Text color={theme.muted}>↑/↓ select · enter open · esc close</Text>
-        </Box>
-      ) : null}
+      <ChatHistory state={state} theme={theme} />
 
       <Box
         ref={viewportRef}
@@ -272,43 +400,21 @@ export function Chat({ chat, composing, setComposing, active, columns }: ChatPro
         contentOffsetY={offset}
       >
         <Box ref={contentRef} flexDirection="column" flexShrink={0}>
-          {state.status === 'ready' ? (
-            <Box flexDirection="column" marginBottom={1}>
-              <Text color={theme.muted}>
-                signed in as {state.login ?? 'GitHub user'} ·{' '}
-                {state.target === 'owner'
-                  ? 'Gopendranath'
-                  : (state.conversationTitle ?? 'assistant')}
-                {state.streaming ? ' · assistant is typing' : ''}
-              </Text>
-            </Box>
-          ) : null}
+          <ChatSessionHeader state={state} theme={theme} />
 
           <StatusBody state={state} theme={theme} />
 
-          {state.error && state.status !== 'unavailable' && state.status !== 'signed-out' ? (
-            <Box marginTop={1}>
-              <Text color={ERROR_COLOR}>{state.error}</Text>
-            </Box>
-          ) : null}
-          {state.notice && state.status === 'ready' ? (
-            <Box marginTop={1}>
-              <Text color={theme.muted}>{state.notice}</Text>
-            </Box>
-          ) : null}
+          <ChatFeedback state={state} theme={theme} />
         </Box>
       </Box>
 
-      {state.status === 'ready' ? (
-        <Box flexShrink={0} marginTop={1}>
-          <Text color={theme.accent}>› </Text>
-          <Text color={theme.ink}>
-            {draftTail}
-            {composing ? '█' : ''}
-          </Text>
-          {counter ? <Text color={theme.muted}>{counter}</Text> : null}
-        </Box>
-      ) : null}
+      <ChatComposer
+        state={state}
+        theme={theme}
+        composing={composing}
+        draftTail={draftTail}
+        counter={counter}
+      />
     </Box>
   )
 }

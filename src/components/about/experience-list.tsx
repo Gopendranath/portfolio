@@ -15,12 +15,12 @@ export function ExperienceList({ entries }: ExperienceListProps) {
         >
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <h2 className="text-lg font-medium text-ink">{entry.role}</h2>
-            <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
+            <span className="font-mono text-[11px] tracking-[0.02em] text-muted">
               {entry.period}
             </span>
           </div>
 
-          <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-accent">
+          <p className="mt-1 font-mono text-[11px] tracking-[0.02em] text-accent">
             {entry.companyUrl ? (
               <ExternalLink
                 href={entry.companyUrl}
@@ -46,7 +46,7 @@ export function ExperienceList({ entries }: ExperienceListProps) {
             ))}
           </ul>
 
-          <p className="mt-4 font-mono text-[9px] uppercase tracking-[0.12em] text-muted">
+          <p className="mt-4 font-mono text-[11px] tracking-[0.02em] text-muted">
             {entry.stack.join(' · ')}
           </p>
         </li>

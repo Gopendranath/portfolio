@@ -43,7 +43,7 @@ export function ChatHeader({
         <Heading id={titleId} className="truncate text-xl font-medium tracking-[-0.02em] text-ink">
           {title}
         </Heading>
-        <p className="mt-0.5 truncate font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
+        <p className="mt-0.5 truncate font-mono text-[11px] tracking-[0.02em] text-muted">
           {subtitle}
         </p>
       </div>

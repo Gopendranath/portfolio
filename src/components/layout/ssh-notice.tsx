@@ -19,12 +19,10 @@ export function SshNotice() {
   return (
     <aside
       aria-label="New SSH access"
-      className="fixed right-4 bottom-[calc(var(--mobile-dock-space)+1rem)] z-50 w-[min(22rem,calc(100vw-2rem))] border border-accent/50 bg-elevated/95 p-4 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.8)] backdrop-blur animate-page-in lg:right-6 lg:bottom-6"
+      className="fixed right-4 bottom-[calc(var(--mobile-dock-space)+1rem)] z-50 w-[min(22rem,calc(100vw-2rem))] border border-accent/50 bg-elevated/95 p-4 backdrop-blur animate-page-in lg:right-6 lg:bottom-6"
     >
       <div className="flex items-start justify-between gap-3">
-        <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-accent">
-          New · SSH access
-        </p>
+        <p className="font-mono text-[11px] tracking-[0.02em] text-accent">New · SSH access</p>
         <button
           type="button"
           onClick={() => setVisible(false)}
@@ -53,14 +51,14 @@ export function SshNotice() {
           href={sshAccess.browserUrl}
           target="_blank"
           rel="noreferrer noopener"
-          className="font-mono text-[9px] uppercase tracking-[0.14em] text-accent transition-colors hover:text-ink"
+          className="font-mono text-[11px] tracking-[0.02em] text-accent transition-colors hover:text-ink"
         >
           Open in browser
         </a>
         <button
           type="button"
           onClick={() => setVisible(false)}
-          className="cursor-target font-mono text-[9px] uppercase tracking-[0.14em] text-muted transition-colors hover:text-ink"
+          className="cursor-target font-mono text-[11px] tracking-[0.02em] text-muted transition-colors hover:text-ink"
         >
           Dismiss
         </button>

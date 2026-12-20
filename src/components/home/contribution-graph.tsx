@@ -56,7 +56,7 @@ export function ContributionGraph({ className }: ContributionGraphProps) {
     >
       <div className="flex flex-wrap items-center justify-between gap-4">
         <SectionLabel className="min-w-[10rem] flex-1">Contribution activity</SectionLabel>
-        <span role="status" className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
+        <span role="status" className="font-mono text-[11px] tracking-[0.02em] text-muted">
           {sourceLabel}
         </span>
       </div>
@@ -66,13 +66,13 @@ export function ContributionGraph({ className }: ContributionGraphProps) {
           <p className="font-mono text-4xl tabular-nums tracking-[-0.04em] text-ink sm:text-5xl">
             {numberFormat.format(contributions.total)}
           </p>
-          <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
+          <p className="mt-2 font-mono text-[11px] tracking-[0.02em] text-muted">
             contributions in the last year
           </p>
         </div>
         <ExternalLink
           href="https://github.com/Gopendranath"
-          className="group font-mono text-[10px] uppercase tracking-[0.14em] text-muted transition-colors hover:text-accent"
+          className="group font-mono text-[11px] tracking-[0.02em] text-muted transition-colors hover:text-accent"
         >
           View GitHub activity
         </ExternalLink>

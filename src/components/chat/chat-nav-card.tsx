@@ -42,12 +42,12 @@ export function ChatNavCard({
         <span className="block text-[13px] font-medium leading-tight text-ink md:text-sm">
           {title}
         </span>
-        <span className="mt-1 block font-mono text-[9px] uppercase leading-tight tracking-[0.14em] text-muted">
+        <span className="mt-1 block font-mono text-[11px] leading-tight tracking-[0.02em] text-muted">
           {subtitle}
         </span>
       </span>
       {badge ? (
-        <span className="ml-auto flex size-5 shrink-0 items-center justify-center rounded-full bg-accent font-mono text-[9px] text-accent-ink">
+        <span className="ml-auto flex size-5 shrink-0 items-center justify-center bg-accent font-mono text-[11px] text-accent-ink">
           {badge}
         </span>
       ) : null}

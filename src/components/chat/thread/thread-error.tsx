@@ -16,7 +16,7 @@ export function ThreadError({ thread }: { thread: ChatThreadController }) {
         onClick={() => {
           void thread.refetch()
         }}
-        className="border border-line px-2 py-1 font-mono text-[9px] uppercase tracking-[0.14em] text-muted"
+        className="border border-line px-2 py-1 font-mono text-[11px] tracking-[0.02em] text-muted"
       >
         Retry
       </button>

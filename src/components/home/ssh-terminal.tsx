@@ -19,7 +19,7 @@ export function SshTerminal({ className = '' }: SshTerminalProps) {
       <SectionLabel>SSH access</SectionLabel>
 
       <div className="mt-8 border border-line bg-surface/40">
-        <div className="flex items-center justify-between gap-4 border-b border-line px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
+        <div className="flex items-center justify-between gap-4 border-b border-line px-4 py-2.5 font-mono text-[11px] tracking-[0.02em] text-muted">
           <span translate="no">{sshAccess.host}</span>
           <span className="flex items-center gap-2 text-accent">
             <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
@@ -57,7 +57,7 @@ export function SshTerminal({ className = '' }: SshTerminalProps) {
           </div>
 
           <div className="flex flex-col justify-between gap-6">
-            <ul className="space-y-2 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+            <ul className="space-y-2 font-mono text-[11px] tracking-[0.02em] text-muted">
               {facts.map((fact) => (
                 <li key={fact} className="flex gap-2">
                   <span className="text-accent" aria-hidden="true">
@@ -72,7 +72,7 @@ export function SshTerminal({ className = '' }: SshTerminalProps) {
               href={sshAccess.browserUrl}
               target="_blank"
               rel="noreferrer noopener"
-              className="group inline-flex w-fit items-center gap-2 border border-line px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted transition-colors hover:border-accent hover:text-accent"
+              className="group inline-flex w-fit items-center gap-2 border border-line px-4 py-2.5 font-mono text-[11px] tracking-[0.02em] text-muted transition-colors hover:border-accent hover:text-accent"
             >
               Open in browser
               <ArrowUpRightIcon className="size-3.5 transition-transform duration-150 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />

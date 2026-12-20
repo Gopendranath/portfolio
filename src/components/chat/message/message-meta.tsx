@@ -43,7 +43,7 @@ export function MessageMeta({
 
   return (
     <div
-      className={`mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[9px] tracking-[0.12em] text-muted ${
+      className={`mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] tracking-[0.02em] text-muted ${
         isUser ? 'justify-end' : ''
       }`}
     >
@@ -66,7 +66,7 @@ export function MessageMeta({
               type="button"
               onClick={onStop}
               aria-label="Stop response"
-              className="border border-line px-2 py-1 font-mono text-[9px] uppercase tracking-[0.14em] text-muted transition-colors hover:border-accent hover:text-accent"
+              className="border border-line px-2 py-1 font-mono text-[11px] tracking-[0.02em] text-muted transition-colors hover:border-accent hover:text-accent"
             >
               Stop
             </button>
