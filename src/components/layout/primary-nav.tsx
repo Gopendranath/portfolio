@@ -64,7 +64,7 @@ export function PrimaryNav({ className = '', onNavigate }: PrimaryNavProps) {
       {indicator ? (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute left-0 top-0 w-px bg-accent transition-transform duration-300 ease-out motion-reduce:transition-none"
+          className="pointer-events-none absolute left-0 top-0 w-px bg-accent transition-transform duration-300 ease-spring motion-reduce:transition-none"
           style={{
             height: indicator.height,
             transform: `translate3d(0, ${indicator.top}px, 0)`,
