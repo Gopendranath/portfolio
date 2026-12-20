@@ -47,8 +47,9 @@ describe('check-availability', () => {
       locationUrl:
         'https://www.google.com/maps/search/?api=1&query=BTM%20Layout%2C%20Bengaluru%2C%20Karnataka%2C%20India',
       timezone: 'IST (UTC+5:30)',
-      resumeAvailable: false,
-      note: 'Resume is not published on this site.',
+      resumeAvailable: true,
+      resumeUrl: profile.resumeUrl,
+      note: '',
     })
   })
 
@@ -60,8 +61,9 @@ describe('check-availability', () => {
       locationUrl:
         'https://www.google.com/maps/search/?api=1&query=BTM%20Layout%2C%20Bengaluru%2C%20Karnataka%2C%20India',
       timezone: 'IST (UTC+5:30)',
-      resumeAvailable: false,
-      note: 'Resume is not published on this site.',
+      resumeAvailable: true,
+      resumeUrl: profile.resumeUrl,
+      note: '',
     })
   })
 })

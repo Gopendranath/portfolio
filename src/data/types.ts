@@ -52,6 +52,7 @@ export interface Profile {
   socials: readonly SocialLink[]
   stack: readonly StackGroup[]
   resumeAvailable: boolean
+  resumeUrl: string
 }
 
 export type ChatProfileId = 'assistant' | 'owner'

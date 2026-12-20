@@ -87,5 +87,6 @@ export const profile: Profile = {
       items: ['AWS', 'Docker', 'Vercel', 'Netlify', 'Git', 'Linux'],
     },
   ],
-  resumeAvailable: false,
+  resumeAvailable: true,
+  resumeUrl: 'https://gnsresume.com/r/zitiVcXz0v9DErz2wHUQwLBJ7EsfEU6A',
 }

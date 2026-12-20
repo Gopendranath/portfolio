@@ -1,7 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { ExperienceList } from '@/components/about/experience-list'
 import { StackList } from '@/components/about/stack-list'
-import { DownloadIcon, MapPinIcon } from '@/components/ui/icons'
+import { ExternalLink } from '@/components/ui/external-link'
+import { MapPinIcon } from '@/components/ui/icons'
 import { PageHeader } from '@/components/ui/page-header'
 import { PageSection } from '@/components/ui/page-section'
 import { StatusBadge } from '@/components/ui/status-badge'
@@ -69,10 +70,14 @@ const aboutSections: VirtualSection[] = [
     id: 'about-resume',
     estimate: 90,
     content: (
-      <p className="mt-20 flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
-        <DownloadIcon className="size-3.5" />
-        Resume PDF coming soon.
-      </p>
+      <div className="mt-20">
+        <ExternalLink
+          href={profile.resumeUrl}
+          className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted transition-colors hover:text-accent"
+        >
+          View resume
+        </ExternalLink>
+      </div>
     ),
   },
 ]

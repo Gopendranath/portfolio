@@ -8,7 +8,8 @@ import { PageSection } from '@/components/ui/page-section'
 import { StackTags } from '@/components/ui/stack-tags'
 import { type VirtualSection, VirtualSectionList } from '@/components/ui/virtual-section-list'
 import { pageMeta } from '@/data/pages'
-import { siteFacts, siteFeatures, siteStack } from '@/data/site'
+import { profile } from '@/data/profile'
+import { siteFacts, siteFeatures, siteStack, sshAccess } from '@/data/site'
 import { pageHead } from '@/lib/seo'
 
 export const Route = createFileRoute('/more')({
@@ -62,13 +63,24 @@ const tailSections: VirtualSection[] = [
             Pairing links the terminal to the same GitHub identity and conversation history as the
             web chat. Codes expire after ten minutes.
           </p>
-          <Link
-            to="/ssh"
-            className="group mt-5 inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted transition-colors hover:text-accent"
-          >
-            Link a terminal
-            <ArrowRightIcon className="size-3.5 transition-transform duration-150 ease-out group-hover:translate-x-1" />
-          </Link>
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link
+              to="/ssh"
+              className="group inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted transition-colors hover:text-accent"
+            >
+              Link a terminal
+              <ArrowRightIcon className="size-3.5 transition-transform duration-150 ease-out group-hover:translate-x-1" />
+            </Link>
+            <a
+              href={sshAccess.browserUrl}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="group inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted transition-colors hover:text-accent"
+            >
+              Open terminal
+              <ArrowRightIcon className="size-3.5 transition-transform duration-150 ease-out group-hover:translate-x-1" />
+            </a>
+          </div>
         </div>
       </PageSection>
     ),
@@ -85,6 +97,18 @@ const tailSections: VirtualSection[] = [
             className="text-ink transition-colors hover:text-accent"
           >
             More work on GitHub
+          </ExternalLink>
+          <ExternalLink
+            href={sshAccess.browserUrl}
+            className="text-ink transition-colors hover:text-accent"
+          >
+            SSH portfolio
+          </ExternalLink>
+          <ExternalLink
+            href={profile.resumeUrl}
+            className="text-ink transition-colors hover:text-accent"
+          >
+            Resume
           </ExternalLink>
           <ExternalLink
             href="https://t3rminal.vercel.app"

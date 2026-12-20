@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
 import { Avatar } from '@/components/ui/avatar'
-import { DownloadIcon } from '@/components/ui/icons'
+import { ArrowUpRightIcon } from '@/components/ui/icons'
 import { ScrambleText } from '@/components/ui/scramble-text'
 import { SocialLinks } from '@/components/ui/social-links'
 import { StatusBadge } from '@/components/ui/status-badge'
@@ -20,7 +20,7 @@ export function AppSidebar() {
           <Avatar className="size-full" sizes="40px" priority />
         </span>
         <span className="min-w-0">
-          <span className="block text-sm font-medium text-ink" translate="no">
+          <span className="block text-sm font-medium uppercase text-ink" translate="no">
             {profile.name}
           </span>
           <span className="mt-1.5 block font-mono text-[9px] uppercase leading-relaxed tracking-[0.16em] text-muted">
@@ -56,14 +56,15 @@ export function AppSidebar() {
           <ThemeToggle />
         </div>
 
-        <button
-          type="button"
-          disabled
-          className="flex w-full items-center justify-between border border-line px-3 py-3 text-left font-mono text-[9px] uppercase tracking-[0.14em] text-muted opacity-60"
+        <a
+          href={profile.resumeUrl}
+          target="_blank"
+          rel="noreferrer noopener"
+          className="flex w-full items-center justify-between border border-line px-3 py-3 font-mono text-[9px] uppercase tracking-[0.14em] text-muted transition-colors hover:border-accent hover:text-accent"
         >
-          <span>Resume — coming soon</span>
-          <DownloadIcon className="size-3.5" />
-        </button>
+          <span>Resume</span>
+          <ArrowUpRightIcon className="size-3.5" />
+        </a>
 
         <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted">
           © {siteYear} {profile.firstName}

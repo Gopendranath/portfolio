@@ -16,9 +16,20 @@ function readDismissed(): boolean {
 
 export function SshNotice() {
   const [visible, setVisible] = useState(() => !readDismissed())
+  const [copied, setCopied] = useState(false)
 
   if (!visible) {
     return null
+  }
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(sshAccess.command)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 1500)
+    } catch {
+      setCopied(false)
+    }
   }
 
   const dismiss = () => {
@@ -51,12 +62,21 @@ export function SshNotice() {
 
       <p className="mt-3 text-sm text-ink">This portfolio now runs in your terminal too.</p>
 
-      <code
-        translate="no"
-        className="mt-3 block border border-line bg-canvas px-3 py-2 font-mono text-[11px] text-accent"
-      >
-        {sshAccess.command}
-      </code>
+      <div className="mt-3 flex items-stretch border border-line bg-canvas">
+        <code translate="no" className="min-w-0 flex-1 px-3 py-2 font-mono text-[11px] text-accent">
+          {sshAccess.command}
+        </code>
+        <button
+          type="button"
+          onClick={() => {
+            void copy()
+          }}
+          aria-label="Copy SSH command"
+          className="cursor-target shrink-0 border-l border-line px-3 font-mono text-[9px] uppercase tracking-[0.12em] text-muted transition-colors hover:text-accent"
+        >
+          {copied ? 'Copied' : 'Copy'}
+        </button>
+      </div>
 
       <div className="mt-3 flex items-center justify-between gap-3">
         <a

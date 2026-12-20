@@ -22,6 +22,7 @@ export interface AvailabilityResult {
   locationUrl: string
   timezone: string
   resumeAvailable: boolean
+  resumeUrl: string
   note: string
 }
 
@@ -85,6 +86,7 @@ export function createCheckAvailabilityTool(
       locationUrl: profile.locationUrl,
       timezone: profile.timezone,
       resumeAvailable: profile.resumeAvailable,
+      resumeUrl: profile.resumeUrl,
       note: profile.resumeAvailable ? '' : 'Resume is not published on this site.',
     }),
   }

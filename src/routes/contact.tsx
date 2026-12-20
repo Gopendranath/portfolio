@@ -1,8 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { BuyMeCoffee } from '@/components/coffee/buy-me-coffee'
 import { ExternalLink } from '@/components/ui/external-link'
 import { FactList } from '@/components/ui/fact-list'
-import { ArrowRightIcon, DownloadIcon } from '@/components/ui/icons'
+import { ArrowRightIcon, ArrowUpRightIcon } from '@/components/ui/icons'
 import { PageHeader } from '@/components/ui/page-header'
 import { SectionLabel } from '@/components/ui/section-label'
 import { SocialLinks } from '@/components/ui/social-links'
@@ -22,7 +22,7 @@ function ContactPage() {
       <PageHeader
         eyebrow="04 / Contact"
         title="Let’s build something."
-        description="I’m open to full-stack roles and product collaborations. The fastest way to reach me is email."
+        description="I'm open to full-stack roles and product collaborations. Chat or email is the fastest way to reach me."
       />
 
       <div className="mt-14 grid gap-12 border-t border-line pt-10 lg:grid-cols-[1.1fr_0.9fr]">
@@ -37,27 +37,33 @@ function ContactPage() {
           </a>
 
           <div className="mt-10 flex flex-wrap items-center gap-3">
-            <a
-              href={`mailto:${profile.email}`}
+            <Link
+              to="/chat"
               className="group inline-flex items-center gap-2 bg-accent px-5 py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-accent-ink transition-colors hover:bg-ink"
             >
-              Send an email
+              Chat with me
               <ArrowRightIcon className="size-4 transition-transform duration-150 ease-out group-hover:translate-x-1" />
-            </a>
-            <button
-              type="button"
-              disabled
-              aria-disabled="true"
-              className="inline-flex items-center gap-2 border border-line px-5 py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-muted opacity-60"
+            </Link>
+            <a
+              href={`mailto:${profile.email}`}
+              className="inline-flex items-center border border-line px-5 py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-muted transition-colors hover:border-accent hover:text-accent"
             >
-              Resume — coming soon
-              <DownloadIcon className="size-4" />
-            </button>
+              Send an email
+            </a>
+            <a
+              href={profile.resumeUrl}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="inline-flex items-center gap-2 border border-line px-5 py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-muted transition-colors hover:border-accent hover:text-accent"
+            >
+              View resume
+              <ArrowUpRightIcon className="size-4" />
+            </a>
           </div>
 
           <p className="mt-6 max-w-md text-sm leading-relaxed text-muted">
-            Based in BTM Layout, Bengaluru, India and working across time zones. Email is the best
-            way to start a conversation.
+            Based in BTM Layout, Bengaluru, India and working across time zones. Chat or email is
+            the best way to start a conversation.
           </p>
         </div>
 

@@ -55,6 +55,11 @@ export const siteStack = [
   'TanStack Router',
   'TanStack Query',
   'Tailwind CSS 4',
+  'Neon Postgres',
+  'Neon Functions',
+  'Hono',
+  'ssh2 · Ink',
   'Vitest',
   'Vercel',
+  'Fly.io',
 ] as const

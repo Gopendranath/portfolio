@@ -15,7 +15,7 @@ export function MobileHeader() {
     >
       <Link to="/" className="flex min-h-11 min-w-0 items-center gap-3">
         <Avatar className="size-9 border border-line" sizes="36px" priority />
-        <span className="truncate text-sm font-medium text-ink" translate="no">
+        <span className="truncate text-sm font-medium uppercase text-ink" translate="no">
           {profile.name}
         </span>
       </Link>
