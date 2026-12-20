@@ -62,14 +62,6 @@ export function MobileDock() {
                       : 'text-muted hover:bg-elevated/40 hover:text-ink'
                   }`}
                 >
-                  <span
-                    aria-hidden="true"
-                    className={`font-mono text-[10px] leading-none tracking-[0.02em] tabular-nums ${
-                      isActive ? 'text-accent' : 'text-muted/55'
-                    }`}
-                  >
-                    {item.index}
-                  </span>
                   <Icon className="size-[17px]" />
                   <span className="max-w-full truncate font-mono text-[11px] leading-none tracking-[0.02em]">
                     {item.label}
