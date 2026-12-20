@@ -1,5 +1,5 @@
 import { Box, type DOMElement, Text, useBoxMetrics, useInput } from 'ink'
-import { type ReactElement, useRef, useState } from 'react'
+import { type ReactElement, useEffect, useRef, useState } from 'react'
 import type { ChatState } from '../../chat/state.ts'
 import type { ChatController } from '../../chat/use-chat.ts'
 import { useTheme } from '../theme-context.tsx'
@@ -140,7 +140,9 @@ export function Chat({ chat, composing, setComposing, active, columns }: ChatPro
   const scroll = Math.min(scrollFromBottom, maxOffset)
   const offset = Math.max(0, maxOffset - scroll)
   const maxOffsetRef = useRef(0)
-  maxOffsetRef.current = maxOffset
+  useEffect(() => {
+    maxOffsetRef.current = maxOffset
+  }, [maxOffset])
 
   const counter = state.draft.length >= 1800 ? ` ${state.draft.length}/${MAX_MESSAGE_LENGTH}` : ''
   const tailWidth = Math.max(8, columns - 11 - counter.length)

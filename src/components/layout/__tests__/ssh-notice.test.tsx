@@ -30,13 +30,13 @@ it('shows on every mount, copies the command, and dismisses', async () => {
   expect(screen.getByLabelText('New SSH access')).toBeInTheDocument()
 })
 
-it('hides itself after ten seconds', () => {
+it('hides itself after twenty seconds', () => {
   vi.useFakeTimers()
   render(<SshNotice />)
   expect(screen.getByLabelText('New SSH access')).toBeInTheDocument()
 
   act(() => {
-    vi.advanceTimersByTime(10_000)
+    vi.advanceTimersByTime(20_000)
   })
 
   expect(screen.queryByLabelText('New SSH access')).not.toBeInTheDocument()

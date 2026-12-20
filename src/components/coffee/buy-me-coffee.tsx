@@ -569,7 +569,7 @@ export function BuyMeCoffee({
             />
           </g>
 
-          <g className="opacity-0 delay-150 group-hover:opacity-100  duration-300 transition-all ease-linear translate-x-4 group-hover:translate-y-8 translate-y-0">
+          <g className="opacity-0 delay-150 group-hover:opacity-100  duration-300 transition-[opacity,transform] ease-linear translate-x-4 group-hover:translate-y-8 translate-y-0">
             <path
               d="M21.8057 31.4006L33.5547 38.0507C34.3024 38.4739 35.2004 37.8194 35.0266 36.9781L33.5325 29.7462C33.4207 29.2054 33.7686 28.6763 34.3094 28.5646L46.2936 26.0886C46.8345 25.9768 47.1824 25.4478 47.0706 24.9069L42.3336 1.97939C42.2219 1.43853 41.6929 1.09067 41.152 1.20241L1.97932 9.29571C1.43846 9.40746 1.09059 9.9365 1.20233 10.4774L5.9393 33.4049C6.05104 33.9458 6.58008 34.2936 7.12095 34.1819L21.1108 31.2915C21.348 31.2425 21.5949 31.2812 21.8057 31.4006Z"
               fill="#C93E37"

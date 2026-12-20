@@ -16,7 +16,7 @@ vi.mock('@/lib/chat/api-client', async (importOriginal) => {
 
 import { ChatApiError, chatFetch } from '@/lib/chat/api-client'
 import { authClient } from '@/lib/chat/auth-client'
-import { SshPairPage } from '@/routes/ssh'
+import { SshPairPage } from '@/components/ssh/ssh-pair-page'
 
 const mockSession = vi.mocked(authClient.getSession)
 const mockSocial = vi.mocked(authClient.signIn.social)
@@ -35,7 +35,7 @@ function signedOut() {
 
 beforeEach(() => {
   mockSession.mockReset()
-  mockSocial.mockReset().mockResolvedValue(undefined)
+  mockSocial.mockReset().mockResolvedValue({ data: null, error: null } as never)
   mockFetch.mockReset().mockResolvedValue({ ok: true })
 })
 
