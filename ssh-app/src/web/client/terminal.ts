@@ -10,8 +10,11 @@ function requireElement(id: string): HTMLElement {
 }
 
 const container = requireElement('terminal')
+const host = requireElement('host')
 const status = requireElement('status')
 const reconnect = requireElement('reconnect')
+
+host.textContent = window.location.host
 
 const terminal = new Terminal({
   cursorBlink: true,

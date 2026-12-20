@@ -188,6 +188,11 @@ automatically before it expires. Renewal needs the DNS record and the running
 app on port 80; no cron job or manual step is involved. Keep the machine always
 running (`auto_stop_machines = "off"`).
 
+Validation also needs an AAAA record (or a `_fly-ownership` TXT record) to prove
+ownership. `.dev` is HSTS-preloaded, so browsers force HTTPS: until the
+certificate is issued, use <https://gopendra-ssh.fly.dev> for browser access and
+the `ssh.gopendra.is-a.dev` hostname for SSH only.
+
 Then verify:
 
 ```bash

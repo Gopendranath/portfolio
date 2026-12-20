@@ -151,7 +151,7 @@ export function terminalPage(): string {
 </head>
 <body>
   <header>
-    <span>ssh.gopendra.is-a.dev <span id="status">connecting…</span></span>
+    <span><span id="host">ssh.gopendra.is-a.dev</span> <span id="status">connecting…</span></span>
     <button type="button" id="reconnect">Reconnect</button>
   </header>
   <div id="terminal"></div>
