@@ -240,6 +240,17 @@ export function createChatController(config: ChatAppConfig): ChatController {
     }
   }
 
+  async function refreshConversations(api: { apiUrl: string; token: string }): Promise<void> {
+    try {
+      const conversations = (await fetchConversations(api)).map(toConversationView)
+      dispatch({ type: 'conversations', conversations })
+    } catch (error) {
+      if (error instanceof ChatClientError && error.status === 401) {
+        authExpired()
+      }
+    }
+  }
+
   async function runPairing(): Promise<void> {
     const apiUrl = config.apiUrl
     const pairingSecret = config.pairingSecret
@@ -430,6 +441,10 @@ export function createChatController(config: ChatAppConfig): ChatController {
         return
       }
       dispatch({ type: 'history-open' })
+      const api = apiOptions()
+      if (api) {
+        void refreshConversations(api)
+      }
     },
     closeHistory() {
       dispatch({ type: 'history-close' })
