@@ -161,6 +161,25 @@ describe('chat controller', () => {
     })
   })
 
+  it('returns to the same assistant conversation after visiting the owner thread', async () => {
+    const second = { ...conversation, id: 'conversation-2', title: 'Second' }
+    vi.mocked(fetchConversations).mockResolvedValue([second, conversation])
+    const controller = await readyController()
+
+    expect(controller.getState().conversationId).toBe(second.id)
+
+    controller.switchTarget()
+    await vi.waitFor(() => {
+      expect(controller.getState().target).toBe('owner')
+    })
+
+    controller.switchTarget()
+    await vi.waitFor(() => {
+      expect(controller.getState().target).toBe('assistant')
+      expect(controller.getState().conversationId).toBe(second.id)
+    })
+  })
+
   it('opens a conversation from the history picker', async () => {
     const second = { ...conversation, id: 'conversation-2', title: 'Second' }
     vi.mocked(fetchConversations).mockResolvedValue([conversation, second])
