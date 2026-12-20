@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { experience } from '@/data/experience'
 import { navItems } from '@/data/navigation'
 import { pageMeta } from '@/data/pages'
 import { profile } from '@/data/profile'
@@ -44,6 +45,27 @@ describe('navigation', () => {
     expect(navItems.map((item) => item.index)).toEqual(
       navItems.map((_, index) => String(index + 1).padStart(2, '0')),
     )
+  })
+})
+
+describe('experience', () => {
+  it('lists complete entries with secure company links', () => {
+    expect(experience.length).toBeGreaterThan(0)
+    expect(
+      experience.every(
+        (entry) =>
+          entry.role.length > 0 &&
+          entry.company.length > 0 &&
+          entry.period.length > 0 &&
+          entry.highlights.length > 0 &&
+          entry.stack.length > 0 &&
+          (entry.companyUrl === undefined || entry.companyUrl.startsWith('https://')),
+      ),
+    ).toBe(true)
+  })
+
+  it('orders roles newest first', () => {
+    expect(experience[0]?.period).toContain('Present')
   })
 })
 

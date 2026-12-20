@@ -14,6 +14,7 @@ import { MobileHeader } from './mobile-header'
 import { ScrollBlur } from './scroll-blur'
 import { SkipLink } from './skip-link'
 import { SmoothScroll } from './smooth-scroll'
+import { SshNotice } from './ssh-notice'
 
 const CURSOR_TARGET_SELECTOR =
   '.cursor-target, a[href], button:not(:disabled), [role="button"], summary, input, textarea, select'
@@ -84,6 +85,7 @@ export function RootLayout() {
           )}
         </div>
 
+        {isChat ? null : <SshNotice />}
         <CursorLayer targetSelector={CURSOR_TARGET_SELECTOR} />
         <Devtools />
       </AppearanceProvider>

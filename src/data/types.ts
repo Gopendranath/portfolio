@@ -11,6 +11,16 @@ export interface StackGroup {
   items: readonly string[]
 }
 
+export interface ExperienceEntry {
+  role: string
+  company: string
+  companyUrl?: string
+  location: string
+  period: string
+  highlights: readonly string[]
+  stack: readonly string[]
+}
+
 export interface ProjectLink {
   label: string
   href: string

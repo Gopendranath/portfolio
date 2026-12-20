@@ -1,3 +1,11 @@
+export const sshAccess = {
+  host: 'ssh.gopendra.is-a.dev',
+  command: 'ssh ssh.gopendra.is-a.dev',
+  // The custom-domain certificate is pending an AAAA record; switch this to
+  // https://ssh.gopendra.is-a.dev/terminal once it is issued.
+  browserUrl: 'https://gopendra-ssh.fly.dev/terminal',
+} as const
+
 export const siteFacts = [
   { label: 'Type', value: 'Static SPA + Neon backend' },
   { label: 'Rendering', value: 'Client-side React' },
@@ -29,6 +37,10 @@ export const siteFeatures = [
   {
     title: 'Live chat backend',
     body: 'GitHub sign-in, a private owner thread, an owner inbox, and a streaming portfolio assistant backed by Neon Functions and Postgres.',
+  },
+  {
+    title: 'SSH portfolio',
+    body: 'The same portfolio over SSH at ssh.gopendra.is-a.dev, with a browser terminal, five themes, and the GitHub-linked assistant.',
   },
   {
     title: 'Agent-readable summary',

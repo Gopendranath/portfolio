@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { ExperienceList } from '@/components/about/experience-list'
 import { StackList } from '@/components/about/stack-list'
 import { DownloadIcon, MapPinIcon } from '@/components/ui/icons'
 import { PageHeader } from '@/components/ui/page-header'
@@ -6,6 +7,7 @@ import { PageSection } from '@/components/ui/page-section'
 import { StatusBadge } from '@/components/ui/status-badge'
 import { type VirtualSection, VirtualSectionList } from '@/components/ui/virtual-section-list'
 import { principles } from '@/data/about'
+import { experience } from '@/data/experience'
 import { pageMeta } from '@/data/pages'
 import { profile } from '@/data/profile'
 import { PortraitRipple } from '@/features/portrait-ripple'
@@ -17,6 +19,15 @@ export const Route = createFileRoute('/about')({
 })
 
 const aboutSections: VirtualSection[] = [
+  {
+    id: 'about-experience',
+    estimate: 720,
+    content: (
+      <PageSection label="Experience" ariaLabel="Work experience">
+        <ExperienceList entries={experience} />
+      </PageSection>
+    ),
+  },
   {
     id: 'about-stack',
     estimate: 510,

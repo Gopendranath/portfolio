@@ -2,6 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { useAppearance } from '@/components/appearance/appearance-context'
 import { ContributionGraph } from '@/components/home/contribution-graph'
 import { GithubSnapshot } from '@/components/home/github-snapshot'
+import { SshTerminal } from '@/components/home/ssh-terminal'
 import { TechnologyStack } from '@/components/home/technology-stack'
 import { ProjectCard } from '@/components/projects/project-card'
 import { ExternalLink } from '@/components/ui/external-link'
@@ -73,6 +74,8 @@ function HomePage() {
       <TechnologyStack className="mt-12 sm:mt-16" />
 
       <ContributionGraph className="mt-12 sm:mt-16" />
+
+      <SshTerminal className="mt-20 sm:mt-28" />
 
       <section aria-label="Selected work" className="mt-20 border-t border-line pt-10 sm:mt-28">
         <h2 className="sr-only">Selected work</h2>
