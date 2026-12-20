@@ -27,6 +27,7 @@ export interface ChatController {
   beginPairing(): void
   cancelPairing(): void
   switchTarget(): void
+  newChat(): void
   openHistory(): void
   closeHistory(): void
   moveHistory(delta: number): void
@@ -82,7 +83,8 @@ export function createChatController(config: ChatAppConfig): ChatController {
   let state = initialState(config)
   const listeners = new Set<() => void>()
   let token: string | null = null
-  let conversationId: string | null = null
+  let assistantConversationId: string | null = null
+  let loadGeneration = 0
   let pairAbort: AbortController | null = null
   let sendAbort: AbortController | null = null
 
@@ -103,7 +105,8 @@ export function createChatController(config: ChatAppConfig): ChatController {
 
   function authExpired(message = 'Session expired. Press Enter to link again.'): void {
     token = null
-    conversationId = null
+    assistantConversationId = null
+    loadGeneration += 1
     dispatch({ type: 'auth-expired', notice: message })
   }
 
@@ -148,36 +151,36 @@ export function createChatController(config: ChatAppConfig): ChatController {
     await loadAssistant()
   }
 
-  async function loadConversations(api: {
-    apiUrl: string
-    token: string
-  }): Promise<ConversationView[] | null> {
-    try {
-      const conversations = (await fetchConversations(api)).map(toConversationView)
-      dispatch({ type: 'conversations', conversations })
-      return conversations
-    } catch (error) {
-      handleLoadError(error)
-      return null
-    }
-  }
-
   async function loadAssistant(conversation?: ConversationView): Promise<void> {
+    const generation = ++loadGeneration
     const api = apiOptions()
     if (!api) {
       authExpired()
       return
     }
 
-    const conversations = (await loadConversations(api)) ?? state.conversations
+    let conversations: ConversationView[]
+    try {
+      conversations = (await fetchConversations(api)).map(toConversationView)
+    } catch (error) {
+      if (generation === loadGeneration) {
+        handleLoadError(error)
+      }
+      return
+    }
+    if (generation !== loadGeneration) {
+      return
+    }
+    dispatch({ type: 'conversations', conversations })
+
     const selected =
       conversation ??
-      conversations.find((entry) => entry.id === conversationId) ??
+      conversations.find((entry) => entry.id === assistantConversationId) ??
       conversations[0] ??
       null
 
     if (!selected) {
-      conversationId = null
+      assistantConversationId = null
       dispatch({
         type: 'history',
         messages: [],
@@ -188,9 +191,12 @@ export function createChatController(config: ChatAppConfig): ChatController {
       return
     }
 
-    conversationId = selected.id
+    assistantConversationId = selected.id
     try {
       const messages = await fetchMessages(api, selected.id)
+      if (generation !== loadGeneration) {
+        return
+      }
       dispatch({
         type: 'history',
         messages,
@@ -199,11 +205,14 @@ export function createChatController(config: ChatAppConfig): ChatController {
         conversationTitle: selected.title,
       })
     } catch (error) {
-      handleLoadError(error)
+      if (generation === loadGeneration) {
+        handleLoadError(error)
+      }
     }
   }
 
   async function loadOwner(): Promise<void> {
+    const generation = ++loadGeneration
     const api = apiOptions()
     if (!api) {
       authExpired()
@@ -213,6 +222,9 @@ export function createChatController(config: ChatAppConfig): ChatController {
     dispatch({ type: 'target', target: 'owner' })
     try {
       const messages = await fetchOwnerMessages(api)
+      if (generation !== loadGeneration) {
+        return
+      }
       dispatch({
         type: 'history',
         messages,
@@ -222,7 +234,9 @@ export function createChatController(config: ChatAppConfig): ChatController {
       })
       void markOwnerRead(api).catch(() => {})
     } catch (error) {
-      handleLoadError(error)
+      if (generation === loadGeneration) {
+        handleLoadError(error)
+      }
     }
   }
 
@@ -347,10 +361,10 @@ export function createChatController(config: ChatAppConfig): ChatController {
     try {
       await sendChat(
         api,
-        { body, clientId, conversationId },
+        { body, clientId, conversationId: assistantConversationId },
         {
           onMeta: (event) => {
-            conversationId = event.conversationId
+            assistantConversationId = event.conversationId
             dispatch({
               type: 'meta',
               userId: event.userMessageId,
@@ -402,6 +416,14 @@ export function createChatController(config: ChatAppConfig): ChatController {
       } else {
         void loadAssistant()
       }
+    },
+    newChat() {
+      if (state.status !== 'ready' || state.target !== 'assistant') {
+        return
+      }
+      loadGeneration += 1
+      assistantConversationId = null
+      dispatch({ type: 'new-chat' })
     },
     openHistory() {
       if (state.status !== 'ready' || state.target !== 'assistant') {

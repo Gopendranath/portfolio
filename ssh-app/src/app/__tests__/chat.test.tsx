@@ -25,6 +25,7 @@ function makeChat(overrides: Partial<ChatState> = {}) {
     beginPairing: vi.fn(),
     cancelPairing: vi.fn(),
     switchTarget: vi.fn(),
+    newChat: vi.fn(),
     openHistory: vi.fn(),
     closeHistory: vi.fn(),
     moveHistory: vi.fn(),

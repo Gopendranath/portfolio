@@ -8,6 +8,12 @@ const hook = vi.hoisted(() => {
     pairUrl: string | null
     login: string | null
     lockReason: string | null
+    target: 'assistant' | 'owner'
+    conversationId: string | null
+    conversationTitle: string | null
+    conversations: Array<{ id: string; title: string; lastMessageAt: string }>
+    historyOpen: boolean
+    historyIndex: number
     messages: Array<{
       id: string
       author: 'user' | 'assistant'
@@ -28,6 +34,12 @@ const hook = vi.hoisted(() => {
     pairUrl: null,
     login: null,
     lockReason: null,
+    target: 'assistant',
+    conversationId: null,
+    conversationTitle: null,
+    conversations: [],
+    historyOpen: false,
+    historyIndex: 0,
     messages: [],
     draft: '',
     sending: false,
@@ -53,6 +65,7 @@ const hook = vi.hoisted(() => {
     },
     beginPairing: vi.fn(),
     cancelPairing: vi.fn(),
+    newChat: vi.fn(),
     send: vi.fn(),
     stop: vi.fn(),
     reload: vi.fn(),
@@ -72,6 +85,7 @@ vi.mock('../../chat/use-chat.ts', async () => {
     },
     beginPairing: hook.beginPairing,
     cancelPairing: hook.cancelPairing,
+    newChat: hook.newChat,
     send: hook.send,
     stop: hook.stop,
     reload: hook.reload,
@@ -103,6 +117,7 @@ beforeEach(() => {
     streaming: false,
   }
   hook.beginPairing.mockReset()
+  hook.newChat.mockReset()
   hook.reload.mockReset()
   hook.setDraft.mockReset()
 })
@@ -134,6 +149,17 @@ describe('App chat routing', () => {
     expect(hook.setDraft).toHaveBeenCalledWith('q')
     expect(onQuit).not.toHaveBeenCalled()
     expect(app.lastFrame()).toContain('[ chat ]')
+  })
+
+  it('starts a new assistant chat with ctrl+n', async () => {
+    hook.state = { ...hook.state, status: 'ready', login: 'visitor' }
+    const app = render(<App username="tester" />)
+    app.stdin.write('5')
+    await settle()
+    app.stdin.write('\u000e')
+    await settle()
+
+    expect(hook.newChat).toHaveBeenCalledOnce()
   })
 
   it('treats typed letters as chat input instead of shortcuts', async () => {

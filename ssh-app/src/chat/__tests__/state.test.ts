@@ -49,6 +49,22 @@ describe('chatReducer', () => {
     expect(state.messages).toHaveLength(0)
   })
 
+  it('clears the thread for a new assistant chat', () => {
+    const loaded = chatReducer(initialChatState, {
+      type: 'history',
+      messages: [message],
+      target: 'assistant',
+      conversationId: 'c1',
+      conversationTitle: 'First',
+    })
+    const state = chatReducer(loaded, { type: 'new-chat' })
+
+    expect(state.messages).toHaveLength(0)
+    expect(state.conversationId).toBeNull()
+    expect(state.conversationTitle).toBeNull()
+    expect(state.draft).toBe('')
+  })
+
   it('adds an owner message optimistically', () => {
     const state = chatReducer(initialChatState, {
       type: 'owner-send-start',

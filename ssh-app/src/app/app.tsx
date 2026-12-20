@@ -77,12 +77,8 @@ function Help(): ReactElement {
         <Text color={theme.ink}>theme</Text>
       </Text>
       <Text>
-        <Text color={theme.muted}>type </Text>
-        <Text color={theme.ink}>write in chat</Text>
-      </Text>
-      <Text>
-        <Text color={theme.muted}>tab / pgup </Text>
-        <Text color={theme.ink}>switch who / history</Text>
+        <Text color={theme.muted}>type/tab/pgup/ctrl+n </Text>
+        <Text color={theme.ink}>write · who · history · new</Text>
       </Text>
       <Text>
         <Text color={theme.muted}>enter / i </Text>
@@ -161,7 +157,7 @@ function AppBody({ username, onQuit, chat = DEFAULT_CHAT_APP_CONFIG }: AppProps)
     if (chatState.status === 'ready') {
       return chatComposing
         ? 'enter send · esc stop/back · ↑↓ scroll'
-        : 'type to write · tab who · pgup history · ctrl+c quit'
+        : 'type to write · tab who · pgup history · ctrl+n new'
     }
     return undefined
   })()
@@ -223,6 +219,10 @@ function AppBody({ username, onQuit, chat = DEFAULT_CHAT_APP_CONFIG }: AppProps)
       }
       if (key.pageUp && chatState.target === 'assistant') {
         controller.openHistory()
+        return
+      }
+      if (key.ctrl && input === 'n') {
+        controller.newChat()
         return
       }
     }

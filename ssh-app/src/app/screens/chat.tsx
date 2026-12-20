@@ -148,6 +148,19 @@ export function Chat({ chat, composing, setComposing, active, columns }: ChatPro
     maxOffsetRef.current = maxOffset
   }, [maxOffset])
 
+  const HISTORY_WINDOW = 8
+  const historyStart = Math.max(
+    0,
+    Math.min(
+      state.historyIndex - Math.floor(HISTORY_WINDOW / 2),
+      state.conversations.length - HISTORY_WINDOW,
+    ),
+  )
+  const visibleConversations = state.conversations.slice(
+    historyStart,
+    historyStart + HISTORY_WINDOW,
+  )
+
   const counter = state.draft.length >= 1800 ? ` ${state.draft.length}/${MAX_MESSAGE_LENGTH}` : ''
   const tailWidth = Math.max(8, columns - 11 - counter.length)
   const draftTail =
@@ -228,6 +241,29 @@ export function Chat({ chat, composing, setComposing, active, columns }: ChatPro
 
   return (
     <Box flexDirection="column" flexGrow={1}>
+      {state.historyOpen ? (
+        <Box flexDirection="column" marginBottom={1} flexShrink={0}>
+          <Text bold color={theme.accent}>
+            History
+          </Text>
+          {state.conversations.length === 0 ? (
+            <Text color={theme.muted}>No conversations yet.</Text>
+          ) : (
+            visibleConversations.map((conversation, offset) => {
+              const index = historyStart + offset
+              const active = index === state.historyIndex
+              return (
+                <Text key={conversation.id} bold={active} color={active ? theme.accent : theme.ink}>
+                  {active ? '▸ ' : '  '}
+                  {conversation.title || 'Untitled'}
+                </Text>
+              )
+            })
+          )}
+          <Text color={theme.muted}>↑/↓ select · enter open · esc close</Text>
+        </Box>
+      ) : null}
+
       <Box
         ref={viewportRef}
         flexDirection="column"
@@ -245,32 +281,6 @@ export function Chat({ chat, composing, setComposing, active, columns }: ChatPro
                   : (state.conversationTitle ?? 'assistant')}
                 {state.streaming ? ' · assistant is typing' : ''}
               </Text>
-            </Box>
-          ) : null}
-
-          {state.historyOpen ? (
-            <Box flexDirection="column" marginBottom={1}>
-              <Text bold color={theme.accent}>
-                History
-              </Text>
-              {state.conversations.length === 0 ? (
-                <Text color={theme.muted}>No conversations yet.</Text>
-              ) : (
-                state.conversations.map((conversation, index) => {
-                  const active = index === state.historyIndex
-                  return (
-                    <Text
-                      key={conversation.id}
-                      bold={active}
-                      color={active ? theme.accent : theme.ink}
-                    >
-                      {active ? '▸ ' : '  '}
-                      {conversation.title || 'Untitled'}
-                    </Text>
-                  )
-                })
-              )}
-              <Text color={theme.muted}>↑/↓ select · enter open · esc close</Text>
             </Box>
           ) : null}
 

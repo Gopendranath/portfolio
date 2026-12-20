@@ -91,6 +91,7 @@ Inside the chat tab:
 - `Tab` switches between the AI assistant and the thread to Gopendranath.
 - `PageUp` opens the assistant conversation history; `↑/↓` selects, Enter opens,
   Esc closes.
+- `Ctrl+N` starts a new assistant chat.
 - `r` reloads the current thread, and `Ctrl+C` quits the app.
 
 Assistant conversations and the owner thread are the same data the website

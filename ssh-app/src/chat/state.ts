@@ -67,6 +67,7 @@ export type ChatAction =
   | { readonly type: 'history-close' }
   | { readonly type: 'history-move'; readonly delta: number }
   | { readonly type: 'owner-send-start'; readonly id: string; readonly body: string }
+  | { readonly type: 'new-chat' }
   | { readonly type: 'auth-expired'; readonly notice: string }
   | { readonly type: 'send-start'; readonly id: string; readonly body: string }
   | {
@@ -360,6 +361,19 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
         error: null,
         notice: null,
         sentCount: state.sentCount + 1,
+      }
+    case 'new-chat':
+      return {
+        ...state,
+        messages: [],
+        conversationId: null,
+        conversationTitle: null,
+        historyOpen: false,
+        draft: '',
+        sending: false,
+        streaming: false,
+        error: null,
+        notice: null,
       }
     case 'error':
       return { ...state, error: action.message }
