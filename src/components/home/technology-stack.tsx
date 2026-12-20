@@ -37,7 +37,7 @@ function TechnologyList({
           translate="no"
           className="flex shrink-0 items-center gap-2.5 text-muted transition-colors hover:text-ink"
         >
-          <TechnologyIcon name={technology.icon} className="size-5 shrink-0" />
+          <TechnologyIcon brand name={technology.icon} className="size-5 shrink-0" />
           <span className="font-mono text-[11px] tracking-[0.02em]">{technology.name}</span>
         </li>
       ))}

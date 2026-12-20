@@ -10,12 +10,12 @@ it('maps every profile stack item to a brand icon', () => {
   expect(allItems.filter((item) => !stackItemIcons[item])).toEqual([])
 })
 
-it('renders an icon beside every stack item', () => {
+it('renders a coloured icon beside every stack item', () => {
   const { container } = render(<StackList items={allItems} />)
 
   expect(screen.getAllByRole('listitem')).toHaveLength(allItems.length)
   expect(container.querySelectorAll('li > svg')).toHaveLength(allItems.length)
 
   const javaIcon = screen.getByText('Java').closest('li')?.querySelector('svg')
-  expect(javaIcon).not.toHaveAttribute('style')
+  expect(javaIcon).toHaveStyle({ color: '#0074BD' })
 })

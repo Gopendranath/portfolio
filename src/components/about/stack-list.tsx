@@ -18,7 +18,7 @@ export function StackList({ items, className }: StackListProps) {
             translate="no"
             className="flex cursor-target items-center gap-2 px-1 py-1 font-mono text-[11px] tracking-[0.02em] text-muted transition-colors hover:text-accent"
           >
-            {icon ? <TechnologyIcon name={icon} className="size-5 shrink-0" /> : null}
+            {icon ? <TechnologyIcon brand name={icon} className="size-5 shrink-0" /> : null}
             {item}
           </li>
         )

@@ -7,12 +7,17 @@ import { Tooltip, TooltipLink } from './tooltip'
 
 type IconComponent = ComponentType<SVGProps<SVGSVGElement>>
 
-const socialMeta: Record<SocialId, IconComponent> = {
-  github: GitHubIcon,
-  linkedin: LinkedInIcon,
-  x: XIcon,
-  coffee: CoffeeIcon,
-  email: MailIcon,
+interface SocialMeta {
+  Icon: IconComponent
+  color: string
+}
+
+const socialMeta: Record<SocialId, SocialMeta> = {
+  github: { Icon: GitHubIcon, color: 'text-ink' },
+  linkedin: { Icon: LinkedInIcon, color: 'text-[#0A66C2]' },
+  x: { Icon: XIcon, color: 'text-ink' },
+  coffee: { Icon: CoffeeIcon, color: 'text-[#B45309]' },
+  email: { Icon: MailIcon, color: 'text-[#D93025]' },
 }
 
 interface SocialLinksProps {
@@ -38,11 +43,11 @@ export function SocialLinks({
   return (
     <ul className={cn('flex flex-wrap items-center gap-1', className)}>
       {socials.map((social) => {
-        const Icon = socialMeta[social.id]
+        const { Icon, color } = socialMeta[social.id]
         const isExternal = social.href.startsWith('http')
 
         return (
-          <li key={social.id}>
+          <li key={social.id} data-social={social.id}>
             <Tooltip label={social.label} placement="top-left">
               <TooltipLink
                 href={social.href}
@@ -59,7 +64,7 @@ export function SocialLinks({
                       )
                 }
               >
-                <Icon className={cn('size-4 shrink-0', iconClassName)} />
+                <Icon className={cn('size-4 shrink-0', color, iconClassName)} />
                 {showLabels ? <span>{social.label}</span> : null}
               </TooltipLink>
             </Tooltip>
