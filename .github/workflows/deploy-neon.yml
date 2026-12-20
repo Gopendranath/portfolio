@@ -64,9 +64,17 @@ jobs:
       - name: Write function env
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          SSH_CHAT_JWT_SECRET: ${{ secrets.SSH_CHAT_JWT_SECRET }}
+          SSH_PAIRING_SECRET: ${{ secrets.SSH_PAIRING_SECRET }}
         run: |
+          if [ -z "$SSH_CHAT_JWT_SECRET" ] || [ -z "$SSH_PAIRING_SECRET" ]; then
+            echo "::error::SSH_CHAT_JWT_SECRET and SSH_PAIRING_SECRET must be set; refusing to deploy without them."
+            exit 1
+          fi
           cat > .env.local <<EOF
           OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+          SSH_CHAT_JWT_SECRET=${SSH_CHAT_JWT_SECRET}
+          SSH_PAIRING_SECRET=${SSH_PAIRING_SECRET}
           EOF
 
       - name: Deploy Neon function
