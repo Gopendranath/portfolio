@@ -41,9 +41,12 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
                 key={technology}
                 title={technology}
                 translate="no"
-                className="flex text-muted transition-colors hover:text-ink"
+                className="group/item flex text-muted transition-colors hover:text-ink"
               >
-                <TechnologyIcon name={icon} className="size-5 shrink-0" />
+                <TechnologyIcon
+                  name={icon}
+                  className="size-5 shrink-0 transition-colors group-hover/item:text-[var(--tech-color)]"
+                />
                 <span className="sr-only">{technology}</span>
               </li>
             )

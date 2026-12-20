@@ -35,9 +35,12 @@ function TechnologyList({
         <li
           key={technology.name}
           translate="no"
-          className="flex shrink-0 items-center gap-2.5 text-muted transition-colors hover:text-ink"
+          className="group/item flex shrink-0 items-center gap-2.5 text-muted transition-colors hover:text-ink"
         >
-          <TechnologyIcon brand name={technology.icon} className="size-5 shrink-0" />
+          <TechnologyIcon
+            name={technology.icon}
+            className="size-5 shrink-0 transition-colors group-hover/item:text-[var(--tech-color)]"
+          />
           <span className="font-mono text-[11px] tracking-[0.02em]">{technology.name}</span>
         </li>
       ))}

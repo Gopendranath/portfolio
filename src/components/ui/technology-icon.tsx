@@ -120,7 +120,13 @@ interface TechnologyIconProps extends SVGProps<SVGSVGElement> {
 
 export function TechnologyIcon({ name, brand = false, className, style }: TechnologyIconProps) {
   const { Icon, color } = libraryMarks[name]
-  const brandStyle: CSSProperties | undefined = brand ? { ...style, color } : style
+  const iconStyle = { ...style, '--tech-color': color } as CSSProperties
 
-  return <Icon className={className} style={brandStyle} aria-hidden="true" />
+  return (
+    <Icon
+      className={className}
+      style={brand ? { ...iconStyle, color } : iconStyle}
+      aria-hidden="true"
+    />
+  )
 }
