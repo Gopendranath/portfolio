@@ -105,7 +105,7 @@ export async function fetchOwnerMessages(
 ): Promise<ChatMessage[]> {
   const page = await requestJson<MessagePage>(
     options,
-    '/api/conversations/owner/messages?limit=20',
+    '/api/conversations/owner/messages?limit=10',
     signal,
   )
   return [...page.messages].sort((left, right) => left.seq - right.seq)

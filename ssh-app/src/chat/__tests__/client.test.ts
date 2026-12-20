@@ -129,7 +129,7 @@ describe('chat api client', () => {
 
     expect(messages.map((entry) => entry.seq)).toEqual([1, 2])
     expect(ownerFetch).toHaveBeenCalledWith(
-      'http://localhost:8787/api/conversations/owner/messages?limit=20',
+      'http://localhost:8787/api/conversations/owner/messages?limit=10',
       expect.anything(),
     )
   })
