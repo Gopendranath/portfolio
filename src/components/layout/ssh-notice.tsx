@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
+import { CopyButton } from '@/components/ui/copy-button'
 import { sshAccess } from '@/data/site'
 
 const AUTO_HIDE_MS = 10_000
 
 export function SshNotice() {
   const [visible, setVisible] = useState(true)
-  const [copied, setCopied] = useState(false)
 
   useEffect(() => {
     const timer = window.setTimeout(() => setVisible(false), AUTO_HIDE_MS)
@@ -14,16 +14,6 @@ export function SshNotice() {
 
   if (!visible) {
     return null
-  }
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(sshAccess.command)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 1500)
-    } catch {
-      setCopied(false)
-    }
   }
 
   return (
@@ -51,16 +41,11 @@ export function SshNotice() {
         <code translate="no" className="min-w-0 flex-1 px-3 py-2 font-mono text-[11px] text-accent">
           {sshAccess.command}
         </code>
-        <button
-          type="button"
-          onClick={() => {
-            void copy()
-          }}
-          aria-label="Copy SSH command"
-          className="cursor-target shrink-0 border-l border-line px-3 font-mono text-[9px] uppercase tracking-[0.12em] text-muted transition-colors hover:text-accent"
-        >
-          {copied ? 'Copied' : 'Copy'}
-        </button>
+        <CopyButton
+          value={sshAccess.command}
+          ariaLabel="Copy SSH command"
+          className="border-l border-line px-3"
+        />
       </div>
 
       <div className="mt-3 flex items-center justify-between gap-3">

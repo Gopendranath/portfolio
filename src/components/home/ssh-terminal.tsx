@@ -1,3 +1,4 @@
+import { CopyButton } from '@/components/ui/copy-button'
 import { ArrowUpRightIcon } from '@/components/ui/icons'
 import { SectionLabel } from '@/components/ui/section-label'
 import { sshAccess } from '@/data/site'
@@ -40,7 +41,14 @@ export function SshTerminal({ className = '' }: SshTerminalProps) {
               <span className="text-accent" aria-hidden="true">
                 $
               </span>
-              <code translate="no">{sshAccess.command}</code>
+              <code translate="no" className="min-w-0 flex-1">
+                {sshAccess.command}
+              </code>
+              <CopyButton
+                value={sshAccess.command}
+                ariaLabel="Copy SSH command"
+                className="-my-1 border-l border-line pl-3"
+              />
             </div>
             <p className="mt-3 text-xs leading-relaxed text-muted">
               First time? Type <span className="font-mono text-accent">yes</span> and press Enter
