@@ -1,22 +1,16 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { sshAccess } from '@/data/site'
 
-const STORAGE_KEY = 'ssh-notice:v1'
-
-function readDismissed(): boolean {
-  if (typeof window === 'undefined') {
-    return true
-  }
-  try {
-    return window.localStorage.getItem(STORAGE_KEY) === '1'
-  } catch {
-    return false
-  }
-}
+const AUTO_HIDE_MS = 10_000
 
 export function SshNotice() {
-  const [visible, setVisible] = useState(() => !readDismissed())
+  const [visible, setVisible] = useState(true)
   const [copied, setCopied] = useState(false)
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setVisible(false), AUTO_HIDE_MS)
+    return () => window.clearTimeout(timer)
+  }, [])
 
   if (!visible) {
     return null
@@ -32,15 +26,6 @@ export function SshNotice() {
     }
   }
 
-  const dismiss = () => {
-    setVisible(false)
-    try {
-      window.localStorage.setItem(STORAGE_KEY, '1')
-    } catch {
-      // Storage can be blocked; dismiss for this visit only.
-    }
-  }
-
   return (
     <aside
       aria-label="New SSH access"
@@ -52,7 +37,7 @@ export function SshNotice() {
         </p>
         <button
           type="button"
-          onClick={dismiss}
+          onClick={() => setVisible(false)}
           aria-label="Dismiss SSH announcement"
           className="-mt-1 -mr-1 cursor-target px-1 font-mono text-sm leading-none text-muted transition-colors hover:text-ink"
         >
@@ -89,7 +74,7 @@ export function SshNotice() {
         </a>
         <button
           type="button"
-          onClick={dismiss}
+          onClick={() => setVisible(false)}
           className="cursor-target font-mono text-[9px] uppercase tracking-[0.14em] text-muted transition-colors hover:text-ink"
         >
           Dismiss
