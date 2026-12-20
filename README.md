@@ -173,8 +173,9 @@ ssh -p 2222 localhost         # second terminal
 
 It deploys with Docker and Fly.io, not Vercel. Fly maps public port 22 to the
 container's 2222 and supplies the dedicated IPv4 and PROXY protocol line that
-keep per-IP limits correct. See [`ssh-app/README.md`](ssh-app/README.md) for the
-full runbook.
+keep per-IP limits correct. Ports 80/443 serve a landing page and the same TUI
+in the browser at <https://ssh.gopendra.is-a.dev>. See
+[`ssh-app/README.md`](ssh-app/README.md) for the full runbook.
 
 ## Deployment
 

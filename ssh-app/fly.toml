@@ -23,6 +23,21 @@ kill_timeout = 10
     port = 22
     handlers = ["proxy_proto"]
 
+[[services]]
+  internal_port = 8081
+  protocol = "tcp"
+  auto_stop_machines = "off"
+  auto_start_machines = false
+  min_machines_running = 1
+
+  [[services.ports]]
+    port = 80
+    handlers = ["http"]
+
+  [[services.ports]]
+    port = 443
+    handlers = ["tls", "http"]
+
 [[vm]]
   size = "shared-cpu-1x"
   memory = "512mb"

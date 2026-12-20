@@ -14,6 +14,8 @@ export interface AppConfig {
   readonly rateLimitWindowMs: number
   readonly healthPort: number
   readonly healthHost: string
+  readonly webPort: number
+  readonly webHost: string
   readonly hostKeyPath: string
   readonly hostKeyBase64: string | undefined
   readonly hostKeyPem: string | undefined
@@ -79,6 +81,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     rateLimitWindowMs: readInt(env, 'RATE_LIMIT_WINDOW_MS', 60_000),
     healthPort: readInt(env, 'HEALTH_PORT', 8080),
     healthHost: readString(env, 'HEALTH_HOST', '0.0.0.0'),
+    webPort: readInt(env, 'WEB_PORT', 8081),
+    webHost: readString(env, 'WEB_HOST', '0.0.0.0'),
     hostKeyPath: readString(env, 'HOST_KEY_PATH', './host.key'),
     hostKeyBase64: readOptional(env, 'SSH_HOST_KEY_B64'),
     hostKeyPem: readOptional(env, 'SSH_HOST_KEY'),

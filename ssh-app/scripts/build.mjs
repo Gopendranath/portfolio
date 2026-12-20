@@ -1,3 +1,4 @@
+import { copyFile } from 'node:fs/promises'
 import { build } from 'esbuild'
 
 await build({
@@ -12,3 +13,17 @@ await build({
   sourcemap: true,
   logLevel: 'info',
 })
+
+await build({
+  entryPoints: ['src/web/client/terminal.ts'],
+  outfile: 'dist/web/terminal.js',
+  bundle: true,
+  platform: 'browser',
+  target: 'es2022',
+  format: 'esm',
+  minify: true,
+  sourcemap: true,
+  logLevel: 'info',
+})
+
+await copyFile('node_modules/@xterm/xterm/css/xterm.css', 'dist/web/terminal.css')

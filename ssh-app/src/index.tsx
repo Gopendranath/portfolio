@@ -6,6 +6,7 @@ import { createHealthServer } from './health.ts'
 import { loadHostKey } from './host-key.ts'
 import { createLogger } from './log.ts'
 import { createSshServer } from './server.ts'
+import { createWebServer } from './web/web-server.ts'
 
 const VERSION = process.env.APP_VERSION ?? 'dev'
 
@@ -39,11 +40,25 @@ async function main(): Promise<void> {
       renderApp({ username: ctx.username, stream: ctx.stream, chat: toChatConfig(config) }),
   })
 
+  const web = createWebServer({
+    host: config.webHost,
+    port: config.webPort,
+    maxSessions: config.maxSessions,
+    maxSessionsPerIp: config.maxSessionsPerIp,
+    idleTimeoutMs: config.idleTimeoutMs,
+    sessionTimeoutMs: config.sessionTimeoutMs,
+    rateLimitMax: config.rateLimitMax,
+    rateLimitWindowMs: config.rateLimitWindowMs,
+    logger,
+    renderSession: (ctx) =>
+      renderApp({ username: ctx.username, stream: ctx.stream, chat: toChatConfig(config) }),
+  })
+
   const health = createHealthServer({
     host: config.healthHost,
     port: config.healthPort,
     getSnapshot: () => ({
-      sessions: ssh.activeSessions,
+      sessions: ssh.activeSessions + web.activeSessions,
       uptime: Math.floor(process.uptime()),
       version: VERSION,
     }),
@@ -51,10 +66,12 @@ async function main(): Promise<void> {
 
   const sshAddress = await ssh.listen()
   await health.listen()
+  const webAddress = await web.listen()
 
   logger.info('startup', {
     sshPort: sshAddress.port,
     healthPort: config.healthPort,
+    webPort: webAddress.port,
     proxyProtocol: config.proxyProtocol,
     hostKeyFingerprint: hostKey.fingerprint,
     hostKeySource: hostKey.source,
@@ -68,6 +85,7 @@ async function main(): Promise<void> {
     shuttingDown = true
     logger.info('shutdown', { signal })
     try {
+      await web.close()
       await ssh.close('Service restarting. Reconnect in a few seconds.')
       await health.close()
     } catch (error) {

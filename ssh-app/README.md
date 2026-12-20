@@ -42,6 +42,8 @@ The first run generates `ssh-app/host.key`. The key is gitignored. Use
 | `RATE_LIMIT_WINDOW_MS` | `60000` | Rate window |
 | `HEALTH_PORT` | `8080` | `/healthz` port |
 | `HEALTH_HOST` | `0.0.0.0` | Health listen address |
+| `WEB_PORT` | `8081` | Browser landing page and terminal port |
+| `WEB_HOST` | `0.0.0.0` | Browser listen address |
 | `HOST_KEY_PATH` | `./host.key` | Local key fallback |
 | `SSH_HOST_KEY_B64` | unset | Base64 ed25519 PEM; preferred in production |
 | `SSH_HOST_KEY` | unset | Raw PEM fallback |
@@ -54,6 +56,21 @@ The first run generates `ssh-app/host.key`. The key is gitignored. Use
 
 Set `PROXY_PROTOCOL=required` only behind Fly or another trusted TCP proxy.
 Fly's proxy hides the client IP unless the PROXY v1 line is parsed.
+
+## Browser access
+
+The same app is served over HTTP on `WEB_PORT`:
+
+- `/` explains SSH, shows `ssh ssh.gopendra.is-a.dev`, tells first-time users to
+  type `yes` at the host fingerprint prompt, and points Windows users at Git Bash
+  or any SSH client.
+- `/terminal` runs the same Ink TUI in the browser with xterm.js over a
+  WebSocket. Chat pairing works there too.
+
+Browser sessions share the same per-IP and global caps, idle timeout, session
+cap, and rate limit as SSH sessions. Run `pnpm --filter @portfolio/ssh-app build`
+before using the browser terminal locally; it bundles the client and copies the
+xterm stylesheet into `dist/web`.
 
 ## Chat
 
@@ -158,10 +175,24 @@ Point DNS at that IPv4:
 ssh.gopendra.is-a.dev.  A  <dedicated IPv4>
 ```
 
+The web service maps Fly ports 80/443 to `WEB_PORT`, so browsers get the
+landing page and the in-browser terminal. Issue the certificate once:
+
+```bash
+fly certs add ssh.gopendra.is-a.dev -a gopendra-ssh
+fly certs show ssh.gopendra.is-a.dev -a gopendra-ssh
+```
+
+Fly validates over HTTP on port 80 and renews the ACME certificate
+automatically before it expires. Renewal needs the DNS record and the running
+app on port 80; no cron job or manual step is involved. Keep the machine always
+running (`auto_stop_machines = "off"`).
+
 Then verify:
 
 ```bash
 ssh -o StrictHostKeyChecking=accept-new ssh.gopendra.is-a.dev
+curl -I https://ssh.gopendra.is-a.dev
 fly logs -a gopendra-ssh
 ```
 

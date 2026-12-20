@@ -26,7 +26,7 @@ function dimension(value: number, fallback: number): number {
  * to do that translation; without it every frame drifts right by one column
  * per line. Convert here, once, for everything written to the channel.
  */
-function addCarriageReturns(stream: PtyStream): void {
+export function addCarriageReturns(stream: PtyStream): void {
   const write = stream.write.bind(stream)
   let previousWasCarriageReturn = false
 
