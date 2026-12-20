@@ -84,8 +84,17 @@ its own database or identity system.
    token, and uses the assistant and history endpoints.
 
 The token lasts 20 minutes, matches the SSH session cap, and is kept in memory.
-Chat history is the latest assistant conversation from the website; older
-messages stay on the site. Pairing codes expire after 10 minutes.
+Pairing codes expire after 10 minutes.
+
+Inside the chat tab:
+
+- `Tab` switches between the AI assistant and the thread to Gopendranath.
+- `PageUp` opens the assistant conversation history; `↑/↓` selects, Enter opens,
+  Esc closes.
+- `r` reloads the current thread, and `Ctrl+C` quits the app.
+
+Assistant conversations and the owner thread are the same data the website
+uses, so history is shared across both.
 
 Local chat requires the root `.env.local` secrets `SSH_CHAT_JWT_SECRET` and
 `SSH_PAIRING_SECRET` plus the same pairing secret in the SSH process:

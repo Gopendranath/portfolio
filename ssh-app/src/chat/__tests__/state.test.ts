@@ -14,7 +14,58 @@ const message = {
   errorCode: null,
 }
 
+const conversations = [
+  { id: 'c1', title: 'First', lastMessageAt: '2026-12-12T09:01:00.000Z' },
+  { id: 'c2', title: 'Second', lastMessageAt: '2026-12-12T09:02:00.000Z' },
+]
+
 describe('chatReducer', () => {
+  it('tracks the target, history picker, and selected conversation', () => {
+    let state = chatReducer(initialChatState, { type: 'conversations', conversations })
+    expect(state.conversations).toHaveLength(2)
+
+    state = chatReducer(state, { type: 'history-open' })
+    expect(state.historyOpen).toBe(true)
+
+    state = chatReducer(state, { type: 'history-move', delta: 1 })
+    expect(state.historyIndex).toBe(1)
+
+    state = chatReducer(state, { type: 'history-move', delta: 5 })
+    expect(state.historyIndex).toBe(1)
+
+    state = chatReducer(state, {
+      type: 'history',
+      messages: [message],
+      target: 'assistant',
+      conversationId: 'c2',
+      conversationTitle: 'Second',
+    })
+    expect(state.historyOpen).toBe(false)
+    expect(state.conversationId).toBe('c2')
+    expect(state.conversationTitle).toBe('Second')
+
+    state = chatReducer(state, { type: 'target', target: 'owner' })
+    expect(state.target).toBe('owner')
+    expect(state.messages).toHaveLength(0)
+  })
+
+  it('adds an owner message optimistically', () => {
+    const state = chatReducer(initialChatState, {
+      type: 'owner-send-start',
+      id: 'owner-1',
+      body: 'hi',
+    })
+
+    expect(state.draft).toBe('')
+    expect(state.sending).toBe(true)
+    expect(state.messages[0]).toEqual({
+      id: 'owner-1',
+      author: 'user',
+      body: 'hi',
+      status: 'sending',
+    })
+  })
+
   it('marks chat unavailable', () => {
     const state = chatReducer(initialChatState, {
       type: 'unavailable',

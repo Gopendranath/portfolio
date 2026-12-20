@@ -87,6 +87,64 @@ export async function fetchLatestConversation(
   return page.conversations[0] ?? null
 }
 
+export async function fetchConversations(
+  options: ChatApiOptions,
+  signal?: AbortSignal,
+): Promise<AssistantConversation[]> {
+  const page = await requestJson<AssistantConversationPage>(
+    options,
+    '/api/conversations/assistant?limit=20',
+    signal,
+  )
+  return [...page.conversations]
+}
+
+export async function fetchOwnerMessages(
+  options: ChatApiOptions,
+  signal?: AbortSignal,
+): Promise<ChatMessage[]> {
+  const page = await requestJson<MessagePage>(
+    options,
+    '/api/conversations/owner/messages?limit=20',
+    signal,
+  )
+  return [...page.messages].sort((left, right) => left.seq - right.seq)
+}
+
+export async function markOwnerRead(options: ChatApiOptions, signal?: AbortSignal): Promise<void> {
+  const fetchImpl = options.fetchImpl ?? fetch
+  const response = await fetchImpl(`${trimUrl(options.apiUrl)}/api/conversations/owner/read`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${options.token}` },
+    signal,
+  })
+  if (!response.ok) {
+    throw new ChatClientError(await readError(response), response.status)
+  }
+}
+
+export async function sendOwnerMessage(
+  options: ChatApiOptions,
+  input: { readonly body: string; readonly clientId: string },
+  signal?: AbortSignal,
+): Promise<ChatMessage> {
+  const fetchImpl = options.fetchImpl ?? fetch
+  const response = await fetchImpl(`${trimUrl(options.apiUrl)}/api/chat/owner`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      authorization: `Bearer ${options.token}`,
+    },
+    body: JSON.stringify(input),
+    signal,
+  })
+  if (!response.ok) {
+    throw new ChatClientError(await readError(response), response.status)
+  }
+  const data = (await response.json()) as { message: ChatMessage }
+  return data.message
+}
+
 export async function fetchMessages(
   options: ChatApiOptions,
   conversationId: string,

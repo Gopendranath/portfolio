@@ -81,6 +81,10 @@ function Help(): ReactElement {
         <Text color={theme.ink}>write in chat</Text>
       </Text>
       <Text>
+        <Text color={theme.muted}>tab / pgup </Text>
+        <Text color={theme.ink}>switch who / history</Text>
+      </Text>
+      <Text>
         <Text color={theme.muted}>enter / i </Text>
         <Text color={theme.ink}>link or focus chat</Text>
       </Text>
@@ -157,7 +161,7 @@ function AppBody({ username, onQuit, chat = DEFAULT_CHAT_APP_CONFIG }: AppProps)
     if (chatState.status === 'ready') {
       return chatComposing
         ? 'enter send · esc stop/back · ↑↓ scroll'
-        : 'type to write · ↑↓ scroll · ctrl+c quit'
+        : 'type to write · tab who · pgup history · ctrl+c quit'
     }
     return undefined
   })()
@@ -197,6 +201,30 @@ function AppBody({ username, onQuit, chat = DEFAULT_CHAT_APP_CONFIG }: AppProps)
 
     if (screen === 'chat' && chatComposing && chatReady) {
       return
+    }
+
+    if (screen === 'chat' && chatState.historyOpen) {
+      if (key.upArrow) {
+        controller.moveHistory(-1)
+      } else if (key.downArrow) {
+        controller.moveHistory(1)
+      } else if (key.return) {
+        controller.selectHistory()
+      } else if (key.escape) {
+        controller.closeHistory()
+      }
+      return
+    }
+
+    if (screen === 'chat' && chatReady && !chatComposing) {
+      if (key.tab) {
+        controller.switchTarget()
+        return
+      }
+      if (key.pageUp && chatState.target === 'assistant') {
+        controller.openHistory()
+        return
+      }
     }
 
     if (screen === 'chat' && chatReady && isDraftInput(input, key)) {

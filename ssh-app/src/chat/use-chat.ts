@@ -3,20 +3,34 @@ import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import { PairingError, type PairingStart, startPairing, waitForPairing } from './auth.ts'
 import {
   ChatClientError,
-  fetchLatestConversation,
+  fetchConversations,
   fetchMe,
   fetchMessages,
+  fetchOwnerMessages,
+  markOwnerRead,
   sendChat,
+  sendOwnerMessage,
 } from './client.ts'
 import type { ChatAppConfig } from './config.ts'
-import type { MeResponse } from './protocol.ts'
-import { type ChatAction, type ChatState, chatReducer, initialChatState } from './state.ts'
+import type { AssistantConversation, MeResponse } from './protocol.ts'
+import {
+  type ChatAction,
+  type ChatState,
+  type ConversationView,
+  chatReducer,
+  initialChatState,
+} from './state.ts'
 
 export interface ChatController {
   getState(): ChatState
   subscribe(listener: () => void): () => void
   beginPairing(): void
   cancelPairing(): void
+  switchTarget(): void
+  openHistory(): void
+  closeHistory(): void
+  moveHistory(delta: number): void
+  selectHistory(): void
   send(): void
   stop(): void
   reload(): void
@@ -56,6 +70,14 @@ function initialState(config: ChatAppConfig): ChatState {
   return initialChatState
 }
 
+function toConversationView(conversation: AssistantConversation): ConversationView {
+  return {
+    id: conversation.id,
+    title: conversation.title,
+    lastMessageAt: conversation.lastMessageAt,
+  }
+}
+
 export function createChatController(config: ChatAppConfig): ChatController {
   let state = initialState(config)
   const listeners = new Set<() => void>()
@@ -83,6 +105,14 @@ export function createChatController(config: ChatAppConfig): ChatController {
     token = null
     conversationId = null
     dispatch({ type: 'auth-expired', notice: message })
+  }
+
+  function handleLoadError(error: unknown): void {
+    if (error instanceof ChatClientError && error.status === 401) {
+      authExpired()
+      return
+    }
+    dispatch({ type: 'history-error', message: chatMessage(error) })
   }
 
   async function loadIdentity(): Promise<void> {
@@ -115,21 +145,84 @@ export function createChatController(config: ChatAppConfig): ChatController {
       return
     }
 
+    await loadAssistant()
+  }
+
+  async function loadConversations(api: {
+    apiUrl: string
+    token: string
+  }): Promise<ConversationView[] | null> {
     try {
-      const conversation = await fetchLatestConversation(api)
-      if (!conversation) {
-        dispatch({ type: 'history', messages: [] })
-        return
-      }
-      conversationId = conversation.id
-      const messages = await fetchMessages(api, conversation.id)
-      dispatch({ type: 'history', messages })
+      const conversations = (await fetchConversations(api)).map(toConversationView)
+      dispatch({ type: 'conversations', conversations })
+      return conversations
     } catch (error) {
-      if (error instanceof ChatClientError && error.status === 401) {
-        authExpired()
-        return
-      }
-      dispatch({ type: 'history-error', message: chatMessage(error) })
+      handleLoadError(error)
+      return null
+    }
+  }
+
+  async function loadAssistant(conversation?: ConversationView): Promise<void> {
+    const api = apiOptions()
+    if (!api) {
+      authExpired()
+      return
+    }
+
+    const conversations = (await loadConversations(api)) ?? state.conversations
+    const selected =
+      conversation ??
+      conversations.find((entry) => entry.id === conversationId) ??
+      conversations[0] ??
+      null
+
+    if (!selected) {
+      conversationId = null
+      dispatch({
+        type: 'history',
+        messages: [],
+        target: 'assistant',
+        conversationId: null,
+        conversationTitle: null,
+      })
+      return
+    }
+
+    conversationId = selected.id
+    try {
+      const messages = await fetchMessages(api, selected.id)
+      dispatch({
+        type: 'history',
+        messages,
+        target: 'assistant',
+        conversationId: selected.id,
+        conversationTitle: selected.title,
+      })
+    } catch (error) {
+      handleLoadError(error)
+    }
+  }
+
+  async function loadOwner(): Promise<void> {
+    const api = apiOptions()
+    if (!api) {
+      authExpired()
+      return
+    }
+
+    dispatch({ type: 'target', target: 'owner' })
+    try {
+      const messages = await fetchOwnerMessages(api)
+      dispatch({
+        type: 'history',
+        messages,
+        target: 'owner',
+        conversationId: null,
+        conversationTitle: 'Gopendranath',
+      })
+      void markOwnerRead(api).catch(() => {})
+    } catch (error) {
+      handleLoadError(error)
     }
   }
 
@@ -181,20 +274,62 @@ export function createChatController(config: ChatAppConfig): ChatController {
     }
   }
 
-  async function runSend(): Promise<void> {
-    if (state.status !== 'ready' || state.streaming || !token) {
-      return
+  function validatedDraft(): string | null {
+    if (state.status !== 'ready' || state.sending || state.streaming || !token) {
+      return null
     }
     const body = state.draft.trim()
     if (!body) {
-      return
+      return null
     }
     if (body.length > 2000) {
       dispatch({ type: 'error', message: 'Messages are limited to 2000 characters.' })
-      return
+      return null
     }
     if (state.sentCount >= config.maxMessages) {
       dispatch({ type: 'error', message: 'Message limit reached for this session.' })
+      return null
+    }
+    return body
+  }
+
+  async function runOwnerSend(): Promise<void> {
+    const body = validatedDraft()
+    const api = apiOptions()
+    if (!body || !api) {
+      return
+    }
+
+    const clientId = randomUUID().replaceAll('-', '')
+    dispatch({ type: 'owner-send-start', id: `owner-${clientId}`, body })
+
+    try {
+      await sendOwnerMessage(api, { body, clientId })
+      const messages = await fetchOwnerMessages(api)
+      dispatch({
+        type: 'history',
+        messages,
+        target: 'owner',
+        conversationId: null,
+        conversationTitle: 'Gopendranath',
+      })
+    } catch (error) {
+      if (error instanceof ChatClientError && error.status === 401) {
+        authExpired()
+        return
+      }
+      dispatch({ type: 'stream-error', message: chatMessage(error) })
+    }
+  }
+
+  async function runSend(): Promise<void> {
+    if (state.target === 'owner') {
+      await runOwnerSend()
+      return
+    }
+
+    const body = validatedDraft()
+    if (!body) {
       return
     }
 
@@ -258,6 +393,34 @@ export function createChatController(config: ChatAppConfig): ChatController {
       pairAbort = null
       dispatch({ type: 'pairing-cancel' })
     },
+    switchTarget() {
+      if (state.status !== 'ready') {
+        return
+      }
+      if (state.target === 'assistant') {
+        void loadOwner()
+      } else {
+        void loadAssistant()
+      }
+    },
+    openHistory() {
+      if (state.status !== 'ready' || state.target !== 'assistant') {
+        return
+      }
+      dispatch({ type: 'history-open' })
+    },
+    closeHistory() {
+      dispatch({ type: 'history-close' })
+    },
+    moveHistory(delta) {
+      dispatch({ type: 'history-move', delta })
+    },
+    selectHistory() {
+      const conversation = state.conversations[state.historyIndex]
+      if (conversation) {
+        void loadAssistant(conversation)
+      }
+    },
     send() {
       void runSend()
     },
@@ -271,8 +434,16 @@ export function createChatController(config: ChatAppConfig): ChatController {
         dispatch({ type: 'pairing-cancel' })
         return
       }
-      dispatch({ type: 'pairing-linked' })
-      void loadIdentity()
+      if (state.status === 'locked') {
+        dispatch({ type: 'pairing-linked' })
+        void loadIdentity()
+        return
+      }
+      if (state.target === 'owner') {
+        void loadOwner()
+        return
+      }
+      void loadAssistant()
     },
     dismissError() {
       dispatch({ type: 'dismiss' })

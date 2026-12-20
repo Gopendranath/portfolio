@@ -14,9 +14,9 @@ vi.mock('@/lib/chat/api-client', async (importOriginal) => {
   return { ...actual, chatFetch: vi.fn() }
 })
 
+import { SshPairPage } from '@/components/ssh/ssh-pair-page'
 import { ChatApiError, chatFetch } from '@/lib/chat/api-client'
 import { authClient } from '@/lib/chat/auth-client'
-import { SshPairPage } from '@/components/ssh/ssh-pair-page'
 
 const mockSession = vi.mocked(authClient.getSession)
 const mockSocial = vi.mocked(authClient.signIn.social)

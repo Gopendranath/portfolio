@@ -15,17 +15,24 @@ vi.mock('../client.ts', async (importOriginal) => {
     ...actual,
     fetchMe: vi.fn(),
     fetchLatestConversation: vi.fn(),
+    fetchConversations: vi.fn(),
     fetchMessages: vi.fn(),
+    fetchOwnerMessages: vi.fn(),
+    markOwnerRead: vi.fn(),
     sendChat: vi.fn(),
+    sendOwnerMessage: vi.fn(),
   }
 })
 
 import { PairingError, startPairing, waitForPairing } from '../auth.ts'
 import {
   ChatClientError,
+  fetchConversations,
   fetchLatestConversation,
   fetchMe,
   fetchMessages,
+  fetchOwnerMessages,
+  markOwnerRead,
   sendChat,
 } from '../client.ts'
 import type { ChatAppConfig } from '../config.ts'
@@ -72,7 +79,10 @@ beforeEach(() => {
     .mockResolvedValue({ token: 'chat-token', expiresAt: start.expiresAt })
   vi.mocked(fetchMe).mockReset().mockResolvedValue(me)
   vi.mocked(fetchLatestConversation).mockReset().mockResolvedValue(conversation)
+  vi.mocked(fetchConversations).mockReset().mockResolvedValue([conversation])
   vi.mocked(fetchMessages).mockReset().mockResolvedValue([])
+  vi.mocked(fetchOwnerMessages).mockReset().mockResolvedValue([])
+  vi.mocked(markOwnerRead).mockReset().mockResolvedValue(undefined)
   vi.mocked(sendChat).mockReset()
 })
 
@@ -118,6 +128,71 @@ describe('chat controller', () => {
       { apiUrl: config.apiUrl, token: 'chat-token' },
       conversation.id,
     )
+  })
+
+  it('switches between the assistant and owner threads', async () => {
+    const controller = await readyController()
+    vi.mocked(fetchOwnerMessages).mockResolvedValue([
+      {
+        id: 'owner-1',
+        seq: 1,
+        conversationId: 'owner-conversation',
+        author: 'owner',
+        body: 'hello from owner',
+        status: 'complete',
+        clientId: null,
+        sentAt: '2026-12-12T09:00:00.000Z',
+        editedAt: null,
+        errorCode: null,
+      },
+    ])
+
+    controller.switchTarget()
+
+    await vi.waitFor(() => {
+      expect(controller.getState().target).toBe('owner')
+      expect(controller.getState().messages[0]?.author).toBe('owner')
+    })
+    expect(markOwnerRead).toHaveBeenCalled()
+
+    controller.switchTarget()
+    await vi.waitFor(() => {
+      expect(controller.getState().target).toBe('assistant')
+    })
+  })
+
+  it('opens a conversation from the history picker', async () => {
+    const second = { ...conversation, id: 'conversation-2', title: 'Second' }
+    vi.mocked(fetchConversations).mockResolvedValue([conversation, second])
+    vi.mocked(fetchMessages).mockImplementation(async (_options, id) =>
+      id === second.id
+        ? [
+            {
+              id: 'm2',
+              seq: 2,
+              conversationId: second.id,
+              author: 'assistant',
+              body: 'second conversation',
+              status: 'complete',
+              clientId: null,
+              sentAt: '2026-12-12T09:00:00.000Z',
+              editedAt: null,
+              errorCode: null,
+            },
+          ]
+        : [],
+    )
+    const controller = await readyController()
+
+    controller.openHistory()
+    controller.moveHistory(1)
+    controller.selectHistory()
+
+    await vi.waitFor(() => {
+      expect(controller.getState().conversationId).toBe(second.id)
+      expect(controller.getState().conversationTitle).toBe('Second')
+      expect(controller.getState().messages[0]?.body).toBe('second conversation')
+    })
   })
 
   it('returns to signed-out when history rejects with 401', async () => {

@@ -1,10 +1,14 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
   type ChatApiOptions,
+  fetchConversations,
   fetchLatestConversation,
   fetchMe,
   fetchMessages,
+  fetchOwnerMessages,
+  markOwnerRead,
   sendChat,
+  sendOwnerMessage,
 } from '../client.ts'
 
 function json(body: unknown, status = 200): Response {
@@ -109,6 +113,47 @@ describe('chat api client', () => {
     expect(fetchImpl).toHaveBeenCalledWith(
       'http://localhost:8787/api/conversations/assistant/messages?limit=10&conversationId=conversation-1',
       expect.anything(),
+    )
+  })
+
+  it('lists conversations and loads the owner thread', async () => {
+    const conversationFetch = vi.fn(async () =>
+      json({ conversations: [conversation], hasMore: false, nextCursor: null }),
+    )
+    await expect(fetchConversations(options(conversationFetch))).resolves.toEqual([conversation])
+
+    const ownerFetch = vi.fn(async () =>
+      json({ messages: [message(2), message(1)], hasMore: false, nextCursor: null }),
+    )
+    const messages = await fetchOwnerMessages(options(ownerFetch))
+
+    expect(messages.map((entry) => entry.seq)).toEqual([1, 2])
+    expect(ownerFetch).toHaveBeenCalledWith(
+      'http://localhost:8787/api/conversations/owner/messages?limit=20',
+      expect.anything(),
+    )
+  })
+
+  it('sends an owner message and marks the thread read', async () => {
+    const sent = message(1)
+    const fetchImpl = vi.fn(async () => json({ message: sent }))
+
+    await expect(
+      sendOwnerMessage(options(fetchImpl), { body: 'hi', clientId: 'client-1' }),
+    ).resolves.toEqual(sent)
+    expect(fetchImpl).toHaveBeenCalledWith(
+      'http://localhost:8787/api/chat/owner',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ body: 'hi', clientId: 'client-1' }),
+      }),
+    )
+
+    const readFetch = vi.fn(async () => json({ ok: true }))
+    await markOwnerRead(options(readFetch))
+    expect(readFetch).toHaveBeenCalledWith(
+      'http://localhost:8787/api/conversations/owner/read',
+      expect.objectContaining({ method: 'POST' }),
     )
   })
 

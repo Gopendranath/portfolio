@@ -40,7 +40,11 @@ function MessageList({ state }: { state: ChatState }): ReactElement {
       {state.messages.map((message) => (
         <Box key={message.id} flexDirection="column" marginBottom={1}>
           <Text bold color={message.author === 'user' ? theme.ink : theme.accent}>
-            {message.author === 'user' ? 'you' : 'assistant'}
+            {message.author === 'user'
+              ? 'you'
+              : message.author === 'owner'
+                ? 'Gopendranath'
+                : 'assistant'}
           </Text>
           <Text color={message.status === 'failed' ? ERROR_COLOR : theme.ink}>
             {message.body || (message.status === 'streaming' ? '…' : '')}
@@ -202,6 +206,9 @@ export function Chat({ chat, composing, setComposing, active, columns }: ChatPro
 
   useInput(
     (_input, key) => {
+      if (state.historyOpen) {
+        return
+      }
       if (key.upArrow) {
         setScrollFromBottom((value) => Math.min(maxOffsetRef.current, value + 1))
       } else if (key.downArrow) {
@@ -232,9 +239,38 @@ export function Chat({ chat, composing, setComposing, active, columns }: ChatPro
           {state.status === 'ready' ? (
             <Box flexDirection="column" marginBottom={1}>
               <Text color={theme.muted}>
-                signed in as {state.login ?? 'GitHub user'}
+                signed in as {state.login ?? 'GitHub user'} ·{' '}
+                {state.target === 'owner'
+                  ? 'Gopendranath'
+                  : (state.conversationTitle ?? 'assistant')}
                 {state.streaming ? ' · assistant is typing' : ''}
               </Text>
+            </Box>
+          ) : null}
+
+          {state.historyOpen ? (
+            <Box flexDirection="column" marginBottom={1}>
+              <Text bold color={theme.accent}>
+                History
+              </Text>
+              {state.conversations.length === 0 ? (
+                <Text color={theme.muted}>No conversations yet.</Text>
+              ) : (
+                state.conversations.map((conversation, index) => {
+                  const active = index === state.historyIndex
+                  return (
+                    <Text
+                      key={conversation.id}
+                      bold={active}
+                      color={active ? theme.accent : theme.ink}
+                    >
+                      {active ? '▸ ' : '  '}
+                      {conversation.title || 'Untitled'}
+                    </Text>
+                  )
+                })
+              )}
+              <Text color={theme.muted}>↑/↓ select · enter open · esc close</Text>
             </Box>
           ) : null}
 

@@ -4,11 +4,19 @@ export type ChatStatus = 'unavailable' | 'signed-out' | 'pairing' | 'linking' | 
 
 export type ChatMessageStatus = 'complete' | 'streaming' | 'sending' | 'failed'
 
+export type ChatTarget = 'assistant' | 'owner'
+
 export interface ChatMessageView {
   readonly id: string
-  readonly author: 'user' | 'assistant'
+  readonly author: 'user' | 'assistant' | 'owner'
   readonly body: string
   readonly status: ChatMessageStatus
+}
+
+export interface ConversationView {
+  readonly id: string
+  readonly title: string
+  readonly lastMessageAt: string
 }
 
 export interface ChatState {
@@ -17,6 +25,12 @@ export interface ChatState {
   readonly pairUrl: string | null
   readonly login: string | null
   readonly lockReason: string | null
+  readonly target: ChatTarget
+  readonly conversationId: string | null
+  readonly conversationTitle: string | null
+  readonly conversations: readonly ConversationView[]
+  readonly historyOpen: boolean
+  readonly historyIndex: number
   readonly messages: readonly ChatMessageView[]
   readonly draft: string
   readonly sending: boolean
@@ -39,8 +53,20 @@ export type ChatAction =
       readonly eligible: boolean
       readonly reason: string
     }
-  | { readonly type: 'history'; readonly messages: readonly ChatMessage[] }
+  | {
+      readonly type: 'history'
+      readonly messages: readonly ChatMessage[]
+      readonly target?: ChatTarget
+      readonly conversationId?: string | null
+      readonly conversationTitle?: string | null
+    }
   | { readonly type: 'history-error'; readonly message: string }
+  | { readonly type: 'conversations'; readonly conversations: readonly ConversationView[] }
+  | { readonly type: 'target'; readonly target: ChatTarget }
+  | { readonly type: 'history-open' }
+  | { readonly type: 'history-close' }
+  | { readonly type: 'history-move'; readonly delta: number }
+  | { readonly type: 'owner-send-start'; readonly id: string; readonly body: string }
   | { readonly type: 'auth-expired'; readonly notice: string }
   | { readonly type: 'send-start'; readonly id: string; readonly body: string }
   | {
@@ -62,6 +88,12 @@ export const initialChatState: ChatState = {
   pairUrl: null,
   login: null,
   lockReason: null,
+  target: 'assistant',
+  conversationId: null,
+  conversationTitle: null,
+  conversations: [],
+  historyOpen: false,
+  historyIndex: 0,
   messages: [],
   draft: '',
   sending: false,
@@ -82,10 +114,17 @@ function updateMessage(
 function historyMessage(message: ChatMessage): ChatMessageView {
   return {
     id: message.id,
-    author: message.author === 'user' ? 'user' : 'assistant',
+    author: message.author,
     body: message.body,
     status: 'complete',
   }
+}
+
+function clampHistoryIndex(index: number, length: number): number {
+  if (length === 0) {
+    return 0
+  }
+  return Math.min(Math.max(index, 0), length - 1)
 }
 
 export function chatReducer(state: ChatState, action: ChatAction): ChatState {
@@ -142,7 +181,17 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
       return {
         ...state,
         status: 'ready',
+        target: action.target ?? state.target,
+        conversationId:
+          action.conversationId === undefined ? state.conversationId : action.conversationId,
+        conversationTitle:
+          action.conversationTitle === undefined
+            ? state.conversationTitle
+            : action.conversationTitle,
         messages: action.messages.map(historyMessage),
+        historyOpen: false,
+        sending: false,
+        streaming: false,
         error: null,
       }
     case 'history-error':
@@ -155,6 +204,12 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
         pairUrl: null,
         login: null,
         lockReason: null,
+        target: 'assistant',
+        conversationId: null,
+        conversationTitle: null,
+        conversations: [],
+        historyOpen: false,
+        historyIndex: 0,
         messages: [],
         draft: '',
         sending: false,
@@ -258,6 +313,54 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
         notice: 'Stopped.',
       }
     }
+    case 'conversations':
+      return {
+        ...state,
+        conversations: action.conversations,
+        historyIndex: clampHistoryIndex(state.historyIndex, action.conversations.length),
+      }
+    case 'target':
+      return {
+        ...state,
+        target: action.target,
+        conversationId: action.target === 'assistant' ? state.conversationId : null,
+        conversationTitle: action.target === 'assistant' ? state.conversationTitle : null,
+        messages: [],
+        historyOpen: false,
+        sending: false,
+        streaming: false,
+        error: null,
+        notice: null,
+      }
+    case 'history-open':
+      return {
+        ...state,
+        historyOpen: true,
+        historyIndex: clampHistoryIndex(state.historyIndex, state.conversations.length),
+      }
+    case 'history-close':
+      return { ...state, historyOpen: false }
+    case 'history-move':
+      return {
+        ...state,
+        historyIndex: clampHistoryIndex(
+          state.historyIndex + action.delta,
+          state.conversations.length,
+        ),
+      }
+    case 'owner-send-start':
+      return {
+        ...state,
+        messages: [
+          ...state.messages,
+          { id: action.id, author: 'user', body: action.body, status: 'sending' },
+        ],
+        draft: '',
+        sending: true,
+        error: null,
+        notice: null,
+        sentCount: state.sentCount + 1,
+      }
     case 'error':
       return { ...state, error: action.message }
     case 'dismiss':
