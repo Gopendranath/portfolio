@@ -30,7 +30,7 @@ const input: AgentContentInput = {
       { id: 'github', label: 'GitHub', href: 'https://github.com/test' },
       { id: 'linkedin', label: 'LinkedIn', href: 'https://linkedin.com/in/test' },
       { id: 'x', label: 'X', href: 'https://x.com/test' },
-      { id: 'coffee', label: 'Buy Me a Coffee', href: 'https://coff.ee/test' },
+      { id: 'coffee', label: 'Buy Me a Coffee', href: 'https://buymeacoffee.com/test' },
       { id: 'email', label: 'test@example.com', href: 'mailto:test@example.com' },
     ],
     stack: [

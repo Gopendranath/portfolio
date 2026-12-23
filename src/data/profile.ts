@@ -35,7 +35,7 @@ export const profile: Profile = {
     {
       id: 'coffee',
       label: 'Buy Me a Coffee',
-      href: 'https://coff.ee/gopendranath',
+      href: 'https://buymeacoffee.com/gopendranath',
     },
     {
       id: 'email',

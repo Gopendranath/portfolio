@@ -19,7 +19,7 @@ export function BuyMeCoffee({
 }) {
   return (
     <a
-      href="https://coff.ee/gopendranath"
+      href="https://buymeacoffee.com/gopendranath"
       target="_blank"
       className={cn(
         'border border-[#FAFAFA]/15 relative group w-96 max-w-full mx-auto cursor-pointer h-96 grid place-content-center lg:p-10 sm:p-4 p-2 py-14 bg-[#111110]  rounded-md  overflow-hidden',

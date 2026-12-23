@@ -26,7 +26,7 @@ describe('get-profile', () => {
       { label: 'GitHub', href: 'https://github.com/Gopendranath' },
       { label: 'LinkedIn', href: 'https://linkedin.com/in/gns99' },
       { label: 'X', href: 'https://x.com/AssassinsEmper1' },
-      { label: 'Buy Me a Coffee', href: 'https://coff.ee/gopendranath' },
+      { label: 'Buy Me a Coffee', href: 'https://buymeacoffee.com/gopendranath' },
     ])
   })
 
