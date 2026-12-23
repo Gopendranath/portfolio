@@ -11,6 +11,7 @@ import { Home } from './screens/home.tsx'
 import { More } from './screens/more.tsx'
 import { Projects } from './screens/projects.tsx'
 import { MIN_COLUMNS, MIN_ROWS, type ScreenId, Shell } from './shell.tsx'
+import { terminalFits } from './theme.ts'
 import { ThemeProvider, useTheme } from './theme-context.tsx'
 
 export interface AppProps {
@@ -289,7 +290,7 @@ function AppBody({ username, onQuit, chat = DEFAULT_CHAT_APP_CONFIG }: AppProps)
     }
   })
 
-  if (columns < MIN_COLUMNS || rows < MIN_ROWS) {
+  if (!terminalFits(columns, rows)) {
     return <TooSmall columns={columns} rows={rows} />
   }
 
@@ -297,7 +298,7 @@ function AppBody({ username, onQuit, chat = DEFAULT_CHAT_APP_CONFIG }: AppProps)
   if (helpOpen) {
     view = <Help />
   } else if (screen === 'projects') {
-    view = <Projects index={projectIndex} />
+    view = <Projects index={projectIndex} columns={columns} />
   } else if (screen === 'about') {
     view = <About offset={aboutOffset} onOffsetChange={setAboutOffset} active />
   } else if (screen === 'contact') {

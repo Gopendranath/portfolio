@@ -107,5 +107,9 @@ export const glyphs = {
   active: '▸',
 } as const
 
-export const MIN_COLUMNS = 70
-export const MIN_ROWS = 20
+export const MIN_COLUMNS = 40
+export const MIN_ROWS = 16
+
+export function terminalFits(columns: number, rows: number): boolean {
+  return columns >= MIN_COLUMNS && rows >= MIN_ROWS
+}

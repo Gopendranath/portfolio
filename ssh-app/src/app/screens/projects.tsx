@@ -5,11 +5,12 @@ import { useTheme } from '../theme-context.tsx'
 
 export interface ProjectsProps {
   readonly index: number
+  readonly columns: number
 }
 
 const LIST_WIDTH = 26
 
-export function Projects({ index }: ProjectsProps): ReactElement | null {
+export function Projects({ index, columns }: ProjectsProps): ReactElement | null {
   const { theme } = useTheme()
   const safeIndex = Math.min(Math.max(index, 0), projects.length - 1)
   const selected = projects[safeIndex]
@@ -18,9 +19,15 @@ export function Projects({ index }: ProjectsProps): ReactElement | null {
     return null
   }
 
+  const stacked = columns < 60
+
   return (
-    <Box>
-      <Box flexDirection="column" width={LIST_WIDTH} marginRight={2}>
+    <Box flexDirection={stacked ? 'column' : 'row'}>
+      <Box
+        flexDirection="column"
+        width={stacked ? undefined : LIST_WIDTH}
+        marginRight={stacked ? 0 : 2}
+      >
         <Text color={theme.muted}>SELECTED WORK</Text>
         {projects.map((project, projectIndex) => {
           const active = projectIndex === safeIndex
@@ -33,7 +40,7 @@ export function Projects({ index }: ProjectsProps): ReactElement | null {
         })}
       </Box>
 
-      <Box flexDirection="column" flexGrow={1}>
+      <Box flexDirection="column" flexGrow={1} marginTop={stacked ? 1 : 0}>
         <Text bold color={theme.accent}>
           {selected.title}
         </Text>
@@ -45,7 +52,7 @@ export function Projects({ index }: ProjectsProps): ReactElement | null {
         </Box>
         <Box marginTop={1} flexDirection="column">
           {selected.links.map((link) => (
-            <Text key={link.label}>
+            <Text key={link.label} wrap="hard">
               <Text color={theme.muted}>{link.label}: </Text>
               <Text color={theme.accent}>{link.href}</Text>
             </Text>
