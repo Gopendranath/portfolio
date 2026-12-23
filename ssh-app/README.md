@@ -182,7 +182,8 @@ disabled so SSH connections do not hit a cold start.
 Point DNS at that IPv4:
 
 ```text
-ssh.gopendra.is-a.dev.  A  <dedicated IPv4>
+ssh.gopendra.is-a.dev.  A     37.16.11.219
+ssh.gopendra.is-a.dev.  AAAA  2a09:8280:1::253:cc27:0
 ```
 
 The web service maps Fly ports 80/443 to `WEB_PORT`, so browsers get the
@@ -199,9 +200,9 @@ app on port 80; no cron job or manual step is involved. Keep the machine always
 running (`auto_stop_machines = "off"`).
 
 Validation also needs an AAAA record (or a `_fly-ownership` TXT record) to prove
-ownership. `.dev` is HSTS-preloaded, so browsers force HTTPS: until the
-certificate is issued, use <https://gopendra-ssh.fly.dev> for browser access and
-the `ssh.gopendra.is-a.dev` hostname for SSH only.
+ownership. The certificate is issued, so <https://ssh.gopendra.is-a.dev> serves
+browser access directly; <https://gopendra-ssh.fly.dev> remains the Fly-provided
+fallback.
 
 Then verify:
 

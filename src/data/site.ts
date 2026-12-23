@@ -1,9 +1,7 @@
 export const sshAccess = {
   host: 'ssh.gopendra.is-a.dev',
   command: 'ssh ssh.gopendra.is-a.dev',
-  // The custom-domain certificate is pending an AAAA record; switch this to
-  // https://ssh.gopendra.is-a.dev/terminal once it is issued.
-  browserUrl: 'https://gopendra-ssh.fly.dev/terminal',
+  browserUrl: 'https://ssh.gopendra.is-a.dev/terminal',
 } as const
 
 export const siteFacts = [
